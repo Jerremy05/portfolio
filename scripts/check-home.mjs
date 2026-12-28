@@ -27,11 +27,23 @@ const measure = (page) =>
       return { left: Math.round(r.left), right: Math.round(r.right), weight: getComputedStyle(el).fontWeight, size: parseFloat(getComputedStyle(el).fontSize) }
     })
     const sub = document.querySelector('.hero__foot').getBoundingClientRect()
+    const copy = document.querySelector('.hero__sub').getBoundingClientRect()
+    const cta = document.querySelector('.hero__cta').getBoundingClientRect()
     return {
       hero: { left: Math.round(hero.left), right: Math.round(hero.right) },
       lines,
       subCenter: Math.round(sub.left + sub.width / 2),
       heroCenter: Math.round(hero.left + hero.width / 2),
+      footLeft: sub.left,
+      copyLeft: copy.left,
+      copyRight: copy.right,
+      copyBottom: copy.bottom,
+      copyCenterY: (copy.top + copy.bottom) / 2,
+      ctaLeft: cta.left,
+      ctaTop: cta.top,
+      ctaCenterY: (cta.top + cta.bottom) / 2,
+      wide: copy.right <= cta.left,
+      copyWords: document.querySelector('.hero__sub').textContent.trim().split(/\s+/).length,
       titleTop: Math.round(document.querySelector('.hero__title').getBoundingClientRect().top),
       overflow: document.documentElement.scrollWidth > innerWidth,
     }
@@ -60,6 +72,8 @@ for (const c of cases) {
   check(m.lines[0].weight === '240' && m.lines[1].weight === '650', `${c.name}: thin line over bold line`)
   check(m.lines.every((l) => l.left >= m.hero.left && l.right <= m.hero.right), `${c.name}: both headline lines fit (${JSON.stringify(m.lines)})`)
   check(Math.abs(m.subCenter - m.heroCenter) <= 2, `${c.name}: text grid centered (${m.subCenter} vs ${m.heroCenter})`)
+  check(Math.abs(m.copyLeft - m.footLeft) <= 2 && m.copyWords <= 30, `${c.name}: concise copy aligned with the footer`)
+  check(m.wide ? Math.abs(m.copyCenterY - m.ctaCenterY) <= 2 : m.ctaTop >= m.copyBottom && Math.abs(m.ctaLeft - m.copyLeft) <= 2, `${c.name}: CTA aligns with copy on wide and stacked layouts`)
   check(!m.overflow, `${c.name}: no horizontal overflow`)
   check(errors.length === 0, `${c.name}: no page errors ${errors.join(' | ')}`)
   console.log(`      font ${m.lines[1].size}px, title top ${m.titleTop}px`)

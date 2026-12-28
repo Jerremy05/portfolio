@@ -21,10 +21,6 @@ export function HeroSection() {
       <div className="hero__foot">
         <p className="hero__sub">{homeHero.subhead}</p>
 
-        <div className="hero__statement">
-          <p className="hero__body">{homeHero.statement}</p>
-        </div>
-
         {/* Glides Home to the Contact section (a same-path link, so Lenis keeps its glide). */}
         <Link
           to={homeHero.cta.to}
