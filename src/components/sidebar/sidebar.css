@@ -13,7 +13,7 @@
 }
 
 .sb-panel {
-  --item-h: 40px;
+  --item-h: 46px;
   --icon-x: 28px; /* left edge of every 20px icon: (76 - 20) / 2 */
 
   position: relative;
@@ -25,7 +25,7 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-background: var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow-float);
   border-radius: var(--radius-xl);
   color: var(--ink);
@@ -40,32 +40,33 @@ background: var(--surface);
   transition: opacity 110ms ease-out;
 }
 
-/* ---------- Header: centered logo on a soft band, big picture with a blue check ---------- */
+/* Profile and local times */
 
 .sb-head {
-  --pic: calc(var(--sidebar-w) - 32px);
+  --pic: clamp(76px, 13vh, 120px);
 
   position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  padding: 18px 16px 12px;
-  text-align: center;
+  padding: 18px 22px 8px var(--icon-x);
+  text-align: left;
 }
 
-/* The portrait fills the header; no empty accent band. */
+
 .sb-head::before {
   content: none;
 }
 
-/* Both clocks share one row directly below the portrait. */
+
 .sb-clock {
+  order: 1;
   position: relative;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   width: 100%;
   margin: 14px 0 0;
@@ -116,7 +117,7 @@ background: var(--surface);
 /* Socials: sit under the role where search used to be. Fade out (and stop taking clicks) on the rail. */
 .sb-socials {
   position: relative;
-  margin: 14px auto 0;
+  margin: 10px auto 0 -10px;
 }
 /* Hidden on the rail: no clicks and no Tab stops (visibility waits for the fade to finish). */
 .sb-panel[data-collapsed='true'] .sb-socials {
@@ -131,7 +132,7 @@ background: var(--surface);
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
   margin-top: 8px;
   border-radius: var(--radius-md);
@@ -150,7 +151,7 @@ background: var(--surface);
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   object-fit: cover;
   background: transparent;
   box-shadow: none;
@@ -195,8 +196,8 @@ background: var(--surface);
 }
 
 .sb-profile__name {
-  margin-top: 12px;
-  font-size: 17px;
+  margin-top: 16px;
+  font-size: 24px;
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -306,7 +307,7 @@ background: var(--surface);
   background: none;
   color: var(--ink-2);
   font: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.005em;
   text-align: left;
@@ -315,7 +316,8 @@ background: var(--surface);
   -webkit-tap-highlight-color: transparent;
 }
 .sb-item:focus-visible {
-  outline: none; /* the sliding highlight is the focus indicator */
+  outline: var(--focus-ring);
+  outline-offset: -4px;
 }
 .sb-item[data-active='true'] {
   color: var(--accent-ink);
@@ -352,7 +354,7 @@ background: var(--surface);
   z-index: 0;
   width: calc(100% - 16px);
   height: var(--item-h);
-  border-radius: 10px;
+  border-radius: 5px;
   background: var(--accent-soft);
   opacity: 0;
   pointer-events: none;
@@ -593,7 +595,7 @@ background: var(--surface);
 .sb-email {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 7px;
   width: 100%;
   margin-top: 4px;
@@ -608,3 +610,39 @@ background: var(--surface);
 .sb-email:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .sb-email:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .sb-panel[data-collapsed='true'] .sb-email { visibility: hidden; pointer-events: none; }
+
+/* The expanded index and the rail share a 20px column. */
+.sb-list { counter-reset: section-index; }
+.sb-list a.sb-item { counter-increment: section-index; }
+.sb-panel[data-collapsed='false'] a.sb-item .sb-item__icon > * { display: none; }
+.sb-panel[data-collapsed='false'] a.sb-item .sb-item__icon::before {
+  content: counter(section-index, decimal-leading-zero);
+  font: 500 12px var(--font-mono);
+}
+.sb-panel[data-collapsed='false'] a.sb-item .sb-item__label {
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+.sb-item[data-active='true'] { font-weight: 650; }
+.sb-item[data-active='true']::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  width: 3px;
+  height: 21px;
+  background: currentColor;
+}
+.sb-panel .sb-item .sb-badge {
+  background: transparent;
+  font: 500 13px var(--font-mono);
+  padding: 0;
+}
+.sb-panel[data-collapsed='true'] .sb-pic__img { border-radius: 50%; }
+.sb-panel[data-collapsed='true'] .sb-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
+  width: var(--rail-w);
+}
+.sb-panel .sb-group__label { font-size: 11px; letter-spacing: .1em; }
+.sb-panel .sb-sep { margin-block: 12px; }
+.sb-panel .sb-email { margin-top: 10px; }

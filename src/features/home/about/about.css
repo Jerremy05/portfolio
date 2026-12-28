@@ -181,7 +181,7 @@
   font-size: .9375rem;
   color: var(--ink-2);
 }
-#tool-track img { width: 32px; height: 32px; padding: 5px; background: var(--paper); border-radius: 8px; }
+#tool-track img { width: 32px; height: 32px; padding: 5px; background: #f1f5ed; border-radius: var(--radius-sm); }
 @container (max-width: 760px) {
   #tool-track > li { flex-basis: 100%; padding-right: 12px; }
 }

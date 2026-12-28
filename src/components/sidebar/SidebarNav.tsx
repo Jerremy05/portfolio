@@ -87,7 +87,7 @@ export function SidebarNav({ collapsed, onNavigate, onHoverChange }: Props) {
       onClick: onNavigate,
     }
     const icon = (
-      <span className="sb-item__icon">
+      <span className="sb-item__icon" aria-hidden>
         <Icon size={20} weight={lit ? 'fill' : 'regular'} aria-hidden />
         {entry.kind === 'page' && entry.badge ? <span className="sb-dot" aria-hidden /> : null}
       </span>

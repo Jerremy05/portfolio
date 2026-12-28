@@ -11,7 +11,7 @@ export const aboutSection = {
   note: {
     company: `I’m building hands-on projects in AI automation`,
     product: { label: 'my automation projects', href: '/#work' },
-    rest: 'features demos of AI agents, connected workflows, and appointment booking.',
+    rest: 'feature demos of AI agents, connected workflows, and appointment booking.',
   },
   example: {
     project: 'site-2',
