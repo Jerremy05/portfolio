@@ -230,14 +230,15 @@
   transform: translateX(var(--pic-x, 0px)) scale(var(--pic-scale, 1));
 }
 
-/* Everything under the header rides up by --dy on the rail (the card's bottom clips in to match). */
+/* Give the space freed by the folded profile to the flex gap above General. */
 .sb-body {
+  position: relative;
   display: flex;
-  flex-direction: column; /* search and separator stretch to the card width, as before */
-  transition: transform var(--dur-base) var(--ease-spring);
+  flex-direction: column;
+  transition: margin-top var(--dur-base) var(--ease-spring);
 }
 .sb-panel[data-collapsed='true'] .sb-body {
-  transform: translateY(calc(var(--dy, 0px) * -1));
+  margin-top: calc(-1 * var(--dy, 0px));
 }
 
 /* A hairline that shrinks to a 20px tick on the rail instead of being cut by the clip. */
@@ -482,7 +483,7 @@
   padding-top: 6px;
 }
 .sb-float[data-collapsed='true'] .sb-panel {
-  clip-path: inset(0 calc(var(--sidebar-w) - var(--rail-w)) var(--clip-b, var(--dy, 0px)) 0 round var(--radius-xl));
+  clip-path: inset(0 calc(var(--sidebar-w) - var(--rail-w)) 0 0 round var(--radius-xl));
 }
 
 /* Collapse toggle: sits half outside the card's right edge and rides it. */
@@ -586,6 +587,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sb-float .sb-panel,
   .sb-toggle,
+  .sb-body,
+  .sb-pic,
   .sb-sep {
     transition-duration: 1ms;
   }

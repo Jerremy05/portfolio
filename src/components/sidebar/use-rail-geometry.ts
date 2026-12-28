@@ -20,7 +20,7 @@ function offsetWithin(el: HTMLElement, root: HTMLElement): { left: number; top: 
 /**
  * Measures how the centered header folds onto the rail and writes it as CSS vars on the panel:
  * --mark-x (logo mark slide), --pic-x / --pic-scale (picture slide + shrink), --dy (how far the
- * menu rides up and the card's bottom clips in). Collapse is then pure transform + clip-path.
+ * menu moves up beneath the smaller portrait).
  */
 export function useRailGeometry(panelRef: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
@@ -40,11 +40,6 @@ export function useRailGeometry(panelRef: RefObject<HTMLDivElement | null>) {
       const railHeadBottom = picBox.top + RAIL_PIC + RAIL_PIC_GAP
       const dy = Math.max(0, headBox.top + head.offsetHeight - railHeadBottom)
       panel.style.setProperty('--dy', `${dy}px`)
-      // How much the rail clips off the card's bottom: the space the ride-up frees, but never into
-      // content. On a screen shorter than the card's content the menu still runs past the bottom
-      // after riding up, so the clip shrinks (to 0 when it overflows even then) and no icon is cut.
-      const railContent = panel.scrollHeight - dy
-      panel.style.setProperty('--clip-b', `${Math.max(0, Math.min(dy, panel.clientHeight - railContent))}px`)
     }
 
     // No synchronous first measure: it forced the whole first page layout inside the boot script
