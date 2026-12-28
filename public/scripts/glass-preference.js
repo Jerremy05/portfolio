@@ -1,7 +1,7 @@
 // Apply before paint on both portfolio and standalone pages.
 (() => {
   const apply = (value) => {
-    document.documentElement.dataset.glass = value === 'on' ? 'on' : 'off';
+    document.documentElement.dataset.glass = value === 'off' ? 'off' : 'on';
     window.dispatchEvent(new Event('glasschange'));
   };
   try { apply(localStorage.getItem('pv2-glass')); } catch { apply('off'); }

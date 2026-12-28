@@ -1,15 +1,28 @@
-/*
- * Design tokens. Every color, shadow, radius and motion value in the app comes from here.
- * Brand: #F0F8FF (Alice white) + #2D78C2 (French blue). One accent, no second hue.
- * Contrast (checked): on-accent/accent 4.6:1, accent-ink/bg 5.6:1, ink-3/bg 5.4:1 (4.6:1 on surface-3).
- */
+/* Geist for reading, Plex Mono for labels. Tailwind md/lg match the
+   editorial split and navigation breakpoints (48rem / 64rem). */
+@theme {
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
 
 :root {
   color-scheme: light;
 
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-inset: clamp(20px, 3.5vw, 56px);
+  --type-label: .8125rem;
+  --type-body: clamp(1rem, 1rem + .15vw, 1.125rem);
+  --control-height: 46px;
+  --control-radius: var(--radius-sm);
+  --rule: 1px solid var(--line-strong);
+  --focus-ring: 2px solid var(--accent-ink);
+  --dur-control: 160ms;
   /* Surfaces */
   --bg: #E4ECDD;
-  --background-veil: 74%;
+  --background-veil: 83%;
   --surface: #F9FBF5;
   --surface-2: #E2EBDD;
   --surface-3: #CBDCC5;
@@ -17,7 +30,7 @@
   /* Text */
   --ink: #23352A;
   --ink-2: #425B48;
-  --ink-3: #5C705E; /* 4.6:1 even on --surface-3; #5e6f83 fell to 4.47 on --surface-2 (audit 2026-10-02) */
+  --ink-3: #435846;
 
   /* Accent */
   --accent: #477A50;
@@ -25,7 +38,6 @@
   --accent-deep: #2F5839;
   --accent-soft: rgb(71 122 80 / 0.15);
   --on-accent: #FFFFFF;
---band: var(--accent-soft);
   /* Third-party marks: the social keys take these on hover. */
   --brand-facebook: #0866ff;
   --brand-linkedin: #0a66c2;
@@ -66,8 +78,8 @@
   /* Shape */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
 
   /* Layout */
   --sidebar-w: 272px;
@@ -93,9 +105,21 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-inset: clamp(20px, 3.5vw, 56px);
+  --type-label: .8125rem;
+  --type-body: clamp(1rem, 1rem + .15vw, 1.125rem);
+  --control-height: 46px;
+  --control-radius: var(--radius-sm);
+  --rule: 1px solid var(--line-strong);
+  --focus-ring: 2px solid var(--accent-ink);
+  --dur-control: 160ms;
   /* Surfaces */
   --bg: #171d18;
-  --background-veil: 84%;
+  --background-veil: 88%;
   --surface: #222b23;
   --surface-2: #2d382e;
   --surface-3: #3b4839;
@@ -103,7 +127,7 @@
   /* Text */
   --ink: #e8eee5;
   --ink-2: #b8c3b4;
-  --ink-3: #a1ae9c;
+  --ink-3: #bbc9b6;
 
   /* Accent */
   --accent: #82bd4f;
@@ -119,7 +143,7 @@
   --paper-light: rgb(255 255 255 / 0.08);
   --paper-bevel: rgb(0 0 0 / 0.2);
   --paper-ink: #e8eee5;
-  --paper-ink-3: #a1ae9c;
+  --paper-ink-3: #bbc9b6;
   --paper-line: rgb(255 255 255 / 0.12);
   --paper-tile-shadow:
     0 1px 2px rgb(0 0 0 / 0.25),

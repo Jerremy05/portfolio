@@ -10,9 +10,9 @@
 .app :is(#work-title, #services-title, #ab-title, #ab-certificates-title, #contact-title) {
   font-family: var(--font-sans);
   font-size: var(--section-heading-size);
-  font-weight: 100;
-  line-height: .92;
+  font-weight: 380;
+  line-height: 1.08;
   letter-spacing: -.05em;
-  text-transform: uppercase;
+  text-transform: none;
 }
-.app :is(#work-title, #services-title, #ab-title, #ab-certificates-title, #contact-title) :is(b, .wk-title__bold) { font-weight: 700; }
+.app :is(#work-title, #services-title, #ab-title, #ab-certificates-title, #contact-title) :is(b, .wk-title__bold) { font-weight: 640; }
