@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { caseStudyPath } from '@/content/work'
@@ -23,7 +22,7 @@ export function ServicesSection() {
       </header>
       <ol className="sv__stack">
         {services.map((service, i) => (
-          <li key={service.id} className="sv__item" style={{ '--i': i } as CSSProperties}>
+          <li key={service.id} className="sv__item">
             <Link
               to={caseStudyPath(servicesSection.caseStudies[service.id]!)}
               state={{ from: 'services' }}

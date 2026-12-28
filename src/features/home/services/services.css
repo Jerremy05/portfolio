@@ -1,14 +1,5 @@
-/*
- * Home Services: "Card stack".
- * Every card is CSS sticky a few px below the one before, so the scroll deals them onto a pile.
- * Desktop (1024+ wide, 700+ tall): the heading holds too, and services-scene.ts sinks + dims each
- * covered card (transform / opacity, `smooth` query only). Reduced motion: a plain stack.
- */
-
 .sv {
-  --gutter: clamp(16px, 3.5vw, 56px);
-  --stick: 72px; /* phones: under the 56px top bar */
-  --step: 12px;
+  --gutter: var(--page-inset);
   position: relative;
   container-type: inline-size;
   padding-block: clamp(64px, 12vh, 120px);
@@ -59,68 +50,53 @@
   font-weight: 700;
 }
 
-.sv__stack {
-  display: flex;
-  align-items: stretch;
-  margin: 0;
-  padding: 36px var(--gutter) 28px;
-  list-style: none;
-  isolation: isolate;
-}
-.sv__item {
-  position: relative;
-  flex: 0 0 30%;
-  min-width: 0;
-  margin-right: -12.5%;
-  z-index: var(--i);
-  transition: transform 280ms ease;
-}
-.sv__item:last-child { margin-right: 0; }
-.sv__card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 350px;
-  padding: 24px;
-  border: 1px solid var(--line-strong);
-  border-radius: 20px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: -10px 6px 24px rgb(0 0 0 / .14);
-  text-decoration: none;
-  transition: border-color 280ms ease, box-shadow 280ms ease;
-}
-.sv__top { margin-bottom: 36px; }
-.sv__index { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
-.sv__index > span { max-width: 15ch; line-height: 1.5; }
-.sv__name { font-size: clamp(21px, 2.6cqi, 30px); line-height: 1.12; letter-spacing: -.035em; font-weight: 600; }
-.sv__desc { margin-top: 16px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
-.sv__explore { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 28px; font-family: var(--font-mono); font-size: 11px; }
-.sv__item:focus-within { z-index: 10; transform: translateY(-24px); }
-.sv__card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) {
-  .sv__item:hover { z-index: 10; transform: translateY(-24px) rotate(-2deg); }
-  .sv__item:hover .sv__card { border-color: var(--ink-2); box-shadow: 0 20px 32px rgb(0 0 0 / .22); }
-}
-/* Touch users get full readable cards in a horizontal swipe row. */
-@container (max-width: 720px) {
-  .sv__stack { overflow-x: auto; gap: 16px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-top: 12px; }
-  .sv__item { flex: 0 0 82%; margin-right: 0; scroll-snap-align: start; }
-  .sv__card { min-height: 330px; }
-  .sv__item:focus-within { transform: none; }
-}
-@media (hover: none) {
-  .sv__stack { overflow-x: auto; gap: 16px; scroll-snap-type: x mandatory; }
-  .sv__item { flex: 0 0 min(82%, 320px); margin-right: 0; scroll-snap-align: start; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sv__item, .sv__card { transition: none; }
-  .sv__item:hover, .sv__item:focus-within { transform: none; }
-}
-
-/* Match the centered contact content width. */
 .sv {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
+}
+.sv__stack {
+  margin-inline: var(--gutter);
+  border-bottom: var(--rule);
+}
+.sv__card {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 2fr auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8) 0;
+  border-top: var(--rule);
+  color: var(--ink);
+}
+.sv__index, .sv__explore {
+  display: flex;
+  gap: var(--space-2);
+  font: 500 var(--type-label)/1.45 var(--font-mono);
+  color: var(--accent-ink);
+}
+.sv__index { flex-direction: column; }
+.sv__index > span { color: var(--ink-2); }
+.sv__name {
+  font-size: clamp(1.375rem, 2.5cqi, 1.75rem);
+  line-height: 1.14;
+  letter-spacing: -.035em;
+  font-weight: 580;
+}
+.sv__desc { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.sv__explore { align-items: center; }
+.sv__card:focus-visible { outline: var(--focus-ring); outline-offset: 4px; }
+.sv__card:is(:hover, :focus-visible) .sv__explore { text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sv__name { transition: color var(--dur-control) ease; }
+  .sv__card:hover .sv__name { color: var(--accent-ink); }
+}
+@container (max-width: 56rem) {
+  .sv__card { grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-8); }
+  .sv__index { flex-direction: row; }
+  .sv__name { grid-area: 2 / 1; }
+  .sv__desc { grid-area: 2 / 2; }
+  .sv__explore { justify-self: end; }
+}
+@container (max-width: 40rem) {
+  .sv__card { display: flex; flex-direction: column; align-items: start; padding-block: var(--space-6); }
 }
