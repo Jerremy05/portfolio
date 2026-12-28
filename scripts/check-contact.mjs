@@ -50,10 +50,10 @@ for (const run of [
   check(['ContactPage', 'FAQPage', 'BreadcrumbList'].every((t) => head.ld.includes(t)), `${tag}: JSON-LD ${head.ld}`)
 
   const open = () => page.$$eval('.ct-acc details', (d) => d.map((x) => x.open))
-  check(JSON.stringify(await open()) === JSON.stringify([true, false, false, false, false]), `${tag}: first answer open at rest`)
+  check((await open()).every((value, i) => value === (i === 0)), `${tag}: first answer open at rest`)
   await page.click('.ct-acc details:nth-child(3) summary')
   await page.waitForTimeout(200)
-  check(JSON.stringify(await open()) === JSON.stringify([false, false, true, false, false]), `${tag}: opening one answer closes the other`)
+  check((await open()).every((value, i) => value === (i === 2)), `${tag}: opening one answer closes the other`)
   const summaryH = await page.$eval('.ct-acc summary', (s) => s.getBoundingClientRect().height)
   check(summaryH >= 44, `${tag}: question rows are 44px+ targets (${summaryH})`)
 
@@ -61,7 +61,7 @@ for (const run of [
   check(socials.join(',') === 'LinkedIn,Facebook', `${tag}: socials under the answers (${socials})`)
   check((await page.$eval('.ct-mail', (a) => a.getAttribute('href'))).startsWith(`mailto:${EMAIL}`), `${tag}: direct address is the site email`)
 
-  await page.click('.ct-send')
+  await page.click('.ct-form button.ct-send')
   await page.waitForTimeout(100)
   check((await page.$('.ct-err[role="alert"]')) !== null, `${tag}: empty send names what is missing`)
   const afterError = await page.evaluate(() => ({ focus: document.activeElement?.getAttribute('name'), invalid: [...document.querySelectorAll('.ct-form [aria-invalid="true"]')].length }))
@@ -74,7 +74,7 @@ for (const run of [
   await page.fill('input[name="lastName"]', 'Reyes')
   await page.fill('input[name="email"]', 'dana@example.com')
   await page.fill('textarea[name="message"]', 'A short note about the project.')
-  await page.click('.ct-send')
+  await page.click('.ct-form button.ct-send')
   await page.waitForTimeout(300)
   const mailto = await page.evaluate(() => window.__mailto)
   check(mailto?.startsWith(`mailto:${EMAIL}?subject=Project%20inquiry&body=Dana%20Reyes`) && decodeURIComponent(mailto).includes('dana@example.com') && decodeURIComponent(mailto).includes('A short note about the project.'), `${tag}: send opens the mail app, addressed and laid out`)

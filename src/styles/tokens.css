@@ -29,12 +29,12 @@
 
   /* Text */
   --ink: #23352A;
-  --ink-2: #425B48;
-  --ink-3: #435846;
+  --ink-2: #384E3D;
+  --ink-3: #394E3D;
 
   /* Accent */
   --accent: #477A50;
-  --accent-ink: #386443;
+  --accent-ink: #2F5639;
   --accent-deep: #2F5839;
   --accent-soft: rgb(71 122 80 / 0.15);
   --on-accent: #FFFFFF;
@@ -105,18 +105,6 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --space-2: 8px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --page-inset: clamp(20px, 3.5vw, 56px);
-  --type-label: .8125rem;
-  --type-body: clamp(1rem, 1rem + .15vw, 1.125rem);
-  --control-height: 46px;
-  --control-radius: var(--radius-sm);
-  --rule: 1px solid var(--line-strong);
-  --focus-ring: 2px solid var(--accent-ink);
-  --dur-control: 160ms;
   /* Surfaces */
   --bg: #171d18;
   --background-veil: 88%;
