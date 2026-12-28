@@ -1,3 +1,4 @@
+import { site } from '@/content/site'
 import { Link } from 'react-router'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { homeHero } from '@/content/home'
@@ -7,6 +8,7 @@ import './hero.css'
 export function HeroSection() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-title">
+      <p className="hero__byline"><strong>{site.name}</strong>{site.role}</p>
       <h1 id="hero-title" className="hero__title">
         <span className="hero__layer hero__layer--thin">
           <span className="hero__line hero__line--thin">{homeHero.headlineThin}</span>

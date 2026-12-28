@@ -1,3 +1,4 @@
+import { workflowIllustrations } from './workflow-illustrations'
 import { visibility } from './visibility'
 import type { Demo, Image, ToolMark, WorkChapter, WorkItem } from './schema'
 import { site } from './site'
@@ -207,9 +208,10 @@ export const workChapters: WorkChapter[] = [
     {
       id: 'case-studies',
       title: 'Automation Projects',
+      tile: { ...workflowIllustrations['site-1'], alt: workflowIllustrations['site-1'].summary },
       line: 'AI agents and workflows built to solve practical business needs.',
       count: sampleSites.length,
-      unit: 'pages',
+      unit: 'projects',
       description: 'Explore demos for customer support, appointment booking, lead follow-up, and repetitive business tasks.',
       marks: [tools.toolI, tools.toolJ, tools.toolK],
       items: [

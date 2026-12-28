@@ -16,7 +16,6 @@
 }
 :root:not([data-glass='off']) :is(.app, .standalone-demo) :is(.sb-panel, .wb__tile, .ct-booking, .ct-panel, .ct-plate, .sh__panel, .sh__link, .certificate-preview, .workflow-technical),
 :root:not([data-glass='off']) :is(.app, .standalone-demo) .ab__certificates .ab__cred,
-:root:not([data-glass='off']) :is(.app, .standalone-demo) .case-study .panel,
 :root:not([data-glass='off']) .standalone-demo .panel {
   background: var(--surface);
   border: 1px solid var(--glass-edge);
@@ -26,7 +25,6 @@
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root:not([data-glass='off']) :is(.app, .standalone-demo) :is(.sb-panel, .wb__tile, .ct-booking, .ct-panel, .ct-plate, .sh__panel, .sh__link, .certificate-preview, .workflow-technical),
   :root:not([data-glass='off']) :is(.app, .standalone-demo) .ab__certificates .ab__cred,
-  :root:not([data-glass='off']) :is(.app, .standalone-demo) .case-study .panel,
 :root:not([data-glass='off']) .standalone-demo .panel {
     background-color: var(--glass-fill);
     background-image: none;
@@ -44,7 +42,6 @@
 @media (max-width: 800px) {
   :root:not([data-glass='off']) :is(.app, .standalone-demo) :is(.sb-panel, .wb__tile, .ct-booking, .ct-panel, .ct-plate, .sh__panel, .sh__link, .certificate-preview, .workflow-technical),
   :root:not([data-glass='off']) :is(.app, .standalone-demo) .ab__certificates .ab__cred,
-  :root:not([data-glass='off']) :is(.app, .standalone-demo) .case-study .panel,
 :root:not([data-glass='off']) .standalone-demo .panel {
     -webkit-backdrop-filter: blur(9px) saturate(105%);
     backdrop-filter: blur(9px) saturate(105%);
@@ -53,7 +50,6 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   :root:not([data-glass='off']) :is(.app, .standalone-demo) :is(.sb-panel, .wb__tile, .ct-booking, .ct-panel, .ct-plate, .sh__panel, .sh__link, .certificate-preview, .workflow-technical),
   :root:not([data-glass='off']) :is(.app, .standalone-demo) .ab__certificates .ab__cred,
-  :root:not([data-glass='off']) :is(.app, .standalone-demo) .case-study .panel,
 :root:not([data-glass='off']) .standalone-demo .panel {
     background: var(--surface);
     -webkit-backdrop-filter: none;
