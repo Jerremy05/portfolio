@@ -51,7 +51,7 @@ function ToolShelf() {
             <ul>
               {group.tools.map(tool => (
                 <li key={tool.name}>
-                  <img src={tool.logo} alt="" width={24} height={24} loading="lazy" />
+                  <img src={tool.logo} alt="" width={24} height={24} fetchPriority="low" />
                   {tool.name}
                 </li>
               ))}
