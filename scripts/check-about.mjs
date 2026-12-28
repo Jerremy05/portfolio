@@ -42,7 +42,10 @@ const state = (page) =>
       navLit: document.querySelector('[data-nav-id="about"]')?.dataset.active === 'true',
       pic: { top: r(pic).top, bottom: r(pic).bottom, left: r(pic).left },
       stageBottom: r(stage).bottom,
-      lead: { bottom: r(lead).bottom, right: r(lead).right },
+      lead: { bottom: r(lead).bottom, right: r(lead).right, left: r(lead).left, casing: getComputedStyle(lead).textTransform, weight: getComputedStyle(lead).fontWeight },
+      stageColumns: getComputedStyle(stage).gridTemplateColumns.split(' ').length,
+      ledeLeft: r(section.querySelector('.ab__lede')).left,
+      noteLeft: r(section.querySelector('.ab__note')).left,
       opacity: parseFloat(getComputedStyle(pic).opacity),
       lift: new DOMMatrix(getComputedStyle(pic).transform).m42,
       animations: pic.getAnimations().length,
@@ -56,10 +59,11 @@ for (const [label, viewport, extra, theme] of [
   ['desk', { width: 1440, height: 900 }, {}, 'dark'],
   ['laptop', { width: 1280, height: 720 }, {}, 'dark'],
   ['desk-light', { width: 1440, height: 900 }, {}, 'light'],
+  ['phone-small', { width: 320, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'dark'],
   ['phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'dark'],
   ['reduced', { width: 1440, height: 900 }, { reducedMotion: 'reduce' }, 'dark'],
 ]) {
-  const phone = label === 'phone'
+  const phone = label.startsWith('phone')
   const context = await browser.newContext({ viewport, ...extra })
   await context.addInitScript((t) => window === window.top && localStorage.setItem('pv2-theme', t), theme)
   const page = await context.newPage()
@@ -104,20 +108,23 @@ for (const [label, viewport, extra, theme] of [
   let s = await state(page)
   await shot(page, `${label}-top`)
   check(Math.abs(s.pic.bottom - s.stageBottom) <= 2, `${label}: the picture stands on the floor (pic ${Math.round(s.pic.bottom)}, floor ${Math.round(s.stageBottom)})`)
-  if (phone) check(s.pic.top >= s.lead.bottom, `${label}: the picture sits under the lead`)
-  else check(s.pic.left >= s.lead.right - 40, `${label}: the lead keeps clear of the picture (lead right ${Math.round(s.lead.right)}, pic left ${Math.round(s.pic.left)})`)
+  check(s.lead.casing === 'none' && Number(s.lead.weight) >= 300, `${label}: lead uses readable sentence-case typography`)
+  check(Math.abs(s.ledeLeft - s.lead.left) <= 2 && Math.abs(s.noteLeft - s.lead.left) <= 2, `${label}: introductory text shares the same left edge`)
+  if (s.stageColumns === 1) check(s.pic.top >= s.lead.bottom, `${label}: illustration stacks below lead`)
+  else check(s.pic.left >= s.lead.right, `${label}: editorial columns keep the lead clear of the illustration`)
   if (label === 'reduced') check(s.animations === 0 && s.opacity === 1, `${label}: no scroll animation, the picture simply stands there`)
   else check(s.opacity > 0.99 && Math.abs(s.lift) < 1, `${label}: the picture has risen into place (opacity ${s.opacity}, y ${s.lift.toFixed(1)})`)
 
   if (!phone && label !== 'reduced') {
     // Entering from below: the picture is still on its way up.
-    await sectionAt(page, viewport.height - 260)
+    await sectionAt(page, viewport.height - 80)
     await page.waitForTimeout(600)
     const early = await state(page)
     check(early.opacity < 0.9 && early.lift > 2, `${label}: entering, the picture is still rising (opacity ${early.opacity.toFixed(2)}, y ${early.lift.toFixed(1)})`)
   }
 
   await page.locator('#about .ab__creds').scrollIntoViewIfNeeded()
+  await page.locator('#about .ab__cred-preview').evaluateAll(images => Promise.all(images.map(i => i.decode())))
   await page.waitForTimeout(1000)
   await shot(page, `${label}-below`)
   const imgs = await page.evaluate(() => [...document.querySelectorAll('#about img')].filter((i) => getComputedStyle(i).display !== 'none' && !(i.complete && i.naturalWidth > 0)).map((i) => i.src))
