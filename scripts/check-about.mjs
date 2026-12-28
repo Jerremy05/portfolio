@@ -1,8 +1,10 @@
-// Check the About workflow, profile, navigation and credentials.
-import { fileURLToPath } from 'node:url'
+// E2E check for the Home About section ("The floor"): placement after Services, the sidebar About
+// link, Person JSON-LD, the picture standing on the floor (beside the lead on desktop, under it on phones),
+// the scroll-in rise, logos, overflow.
 // Usage: BASE=http://localhost:5190 node scripts/check-about.mjs   (screens -> scripts/out/about/)
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const BASE = process.env.BASE ?? 'http://localhost:5190'
 // The site name, read from the identity file, so the page-title checks follow whatever you put there.
@@ -18,11 +20,19 @@ const check = (ok, message) => {
   if (!ok) failures.push(message)
 }
 
+/** Put the About section's top at screen y = offset. */
+const sectionAt = (page, offset) =>
+  page.evaluate((offset) => {
+    const y = document.getElementById('about').getBoundingClientRect().top + scrollY - offset
+    window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)
+  }, offset)
+
 const state = (page) =>
   page.evaluate(() => {
     const section = document.getElementById('about')
     const r = (el) => el.getBoundingClientRect()
-    const flow = section.querySelector('.ab-flow')
+    const pic = section.querySelector('.ab__pic')
+    const stage = section.querySelector('.ab__stage')
     const lead = section.querySelector('.ab__lead')
     const order = [...document.querySelectorAll('.app-main__inner > section[id]')].map((s) => s.id)
     return {
@@ -30,11 +40,12 @@ const state = (page) =>
       scrollY: Math.round(scrollY),
       top: Math.round(r(section).top + scrollY),
       navLit: document.querySelector('[data-nav-id="about"]')?.dataset.active === 'true',
-      flow: { top: r(flow).top, bottom: r(flow).bottom, left: r(flow).left },
+      pic: { top: r(pic).top, bottom: r(pic).bottom, left: r(pic).left },
+      stageBottom: r(stage).bottom,
       lead: { bottom: r(lead).bottom, right: r(lead).right },
-      opacity: parseFloat(getComputedStyle(flow).opacity),
-      lift: new DOMMatrix(getComputedStyle(flow).transform).m42,
-      animations: flow.getAnimations().length,
+      opacity: parseFloat(getComputedStyle(pic).opacity),
+      lift: new DOMMatrix(getComputedStyle(pic).transform).m42,
+      animations: pic.getAnimations().length,
       overflowX: document.documentElement.scrollWidth > innerWidth,
     }
   })
@@ -65,7 +76,7 @@ for (const [label, viewport, extra, theme] of [
       h2: document.querySelector('#about h2')?.textContent.trim(),
       ld: [...document.querySelectorAll('#about script[type="application/ld+json"]')].map((s) => s.textContent),
     }))
-    check(head.h1 === 1 && head.h2 === `Hi, I'm ${NAME.split(" ")[0]}.`, `Home keeps one h1; About heads with an h2 (${head.h2})`)
+    check(head.h1 === 1 && head.h2 === `Hi, I'm ${NAME.split(' ')[0]}.`, `Home keeps one h1; About heads with an h2 (${head.h2})`)
     let p = null
     try {
       p = JSON.parse(head.ld[0])['@graph'][0]
@@ -84,34 +95,34 @@ for (const [label, viewport, extra, theme] of [
     check(s.navLit, 'sidebar About is lit on the section')
   }
 
-  await page.locator('.ab__stage').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  const layout = await state(page)
+  // The floor 60px above the screen's bottom edge: the whole picture is on screen, so it has landed.
+  await page.evaluate(() => {
+    const y = document.querySelector('#about .ab__stage').getBoundingClientRect().bottom + scrollY - innerHeight + 60
+    window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)
+  })
+  await page.waitForTimeout(900)
+  let s = await state(page)
   await shot(page, `${label}-top`)
-  check(phone ? layout.flow.top >= layout.lead.bottom : layout.flow.left >= layout.lead.right,
-    `${label}: workflow clears the introduction`)
-  check(layout.opacity === 1 && !layout.lift && !layout.animations, `${label}: workflow is readable without scrolling`)
-  check(await page.locator('.ab-flow li').count() === 3, 'three workflow steps')
-  check(await page.locator('.ab-flow a').getAttribute('href') === '/work/case-studies/site-2', 'link to Asana')
-  const toolLayout = await page.locator('.tool-shelf').evaluate(el => ({
-    groups: el.querySelectorAll('.tool-shelf__group').length,
-    tools: [...el.querySelectorAll('.tool-shelf__tools li')].map(item => item.textContent.trim()),
-    controls: el.querySelectorAll('button').length,
-    overflow: el.scrollWidth > el.clientWidth + 1,
-    groupOverflow: [...el.querySelectorAll('.tool-shelf__group')].some(group => group.scrollWidth > group.clientWidth + 1),
-  }))
-  check(toolLayout.groups === 4 && toolLayout.tools.length === 15 &&
-    new Set(toolLayout.tools).size === 15, `${label}: four groups with 15 distinct tools`)
-  check(toolLayout.controls === 0 && !toolLayout.overflow && !toolLayout.groupOverflow,
-    `${label}: tools are all visible without carousel controls or horizontal overflow`)
-  await page.locator('.tool-shelf').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await shot(page, `${label}-tools`)
-  await page.locator('#about .ab__creds').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await page.locator('#about .ab__cred-preview').evaluateAll(images => Promise.all(images.map(i => i.decode())))
+  check(Math.abs(s.pic.bottom - s.stageBottom) <= 2, `${label}: the picture stands on the floor (pic ${Math.round(s.pic.bottom)}, floor ${Math.round(s.stageBottom)})`)
+  if (phone) check(s.pic.top >= s.lead.bottom, `${label}: the picture sits under the lead`)
+  else check(s.pic.left >= s.lead.right - 40, `${label}: the lead keeps clear of the picture (lead right ${Math.round(s.lead.right)}, pic left ${Math.round(s.pic.left)})`)
+  if (label === 'reduced') check(s.animations === 0 && s.opacity === 1, `${label}: no scroll animation, the picture simply stands there`)
+  else check(s.opacity > 0.99 && Math.abs(s.lift) < 1, `${label}: the picture has risen into place (opacity ${s.opacity}, y ${s.lift.toFixed(1)})`)
+
+  if (!phone && label !== 'reduced') {
+    // Entering from below: the picture is still on its way up.
+    await sectionAt(page, viewport.height - 260)
+    await page.waitForTimeout(600)
+    const early = await state(page)
+    check(early.opacity < 0.9 && early.lift > 2, `${label}: entering, the picture is still rising (opacity ${early.opacity.toFixed(2)}, y ${early.lift.toFixed(1)})`)
+  }
+
+  await page.locator('#about .ab__creds').scrollIntoViewIfNeeded()
   await page.waitForTimeout(1000)
   await shot(page, `${label}-below`)
-  const imgs = await page.evaluate(() => [...document.querySelectorAll('#about img')].filter((i) => i.getClientRects().length > 0 && !(i.complete && i.naturalWidth > 0)).map((i) => i.src))
-  check(imgs.length === 0, `${label}: every tool key and every shown badge load (the other theme's copy is hidden)${imgs.length ? ` (broken: ${imgs.join(', ')})` : ''}`)
-  const s = await state(page)
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('#about img')].filter((i) => getComputedStyle(i).display !== 'none' && !(i.complete && i.naturalWidth > 0)).map((i) => i.src))
+  check(imgs.length === 0, `${label}: the picture, every tool key and every shown badge load (the other theme's copy is hidden)${imgs.length ? ` (broken: ${imgs.join(', ')})` : ''}`)
+  s = await state(page)
   check(!s.overflowX, `${label}: no sideways page scroll`)
   check(errors.length === 0, `${label}: no page errors${errors.length ? ` (${errors.join(' | ')})` : ''}`)
   check(bad.length === 0, `${label}: no 4xx/5xx responses${bad.length ? ` (${bad.join(', ')})` : ''}`)

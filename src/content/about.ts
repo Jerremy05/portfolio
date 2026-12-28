@@ -1,6 +1,11 @@
 import type { Image, ToolMark } from './schema'
+import { site } from './site'
 import { tools } from './tools'
 
+/**
+ * The Home About section: the desk illustration stands on a hairline floor with the lead over its
+ * space; roles with tool logos as raised keys, credentials below.
+ */
 export const aboutSection = {
   eyebrow: 'About',
   titleThin: "Hi, I'm",
@@ -11,17 +16,15 @@ export const aboutSection = {
   note: {
     company: `I’m building hands-on projects in AI automation`,
     product: { label: 'my automation projects', href: '/#work' },
-    rest: 'feature demos of AI agents, connected workflows, and appointment booking.',
+    rest: 'features demos of AI agents, connected workflows, and appointment booking.',
   },
-  example: {
-    project: 'site-2',
-    title: 'Lead follow-up in Asana',
-    steps: [
-      ['Capture', 'A new inquiry becomes a lead in Asana.'],
-      ['Trigger', 'The team updates the lead’s status.'],
-      ['Action', 'When a lead needs a follow-up, the workflow creates a task.'],
-    ],
-  },
+  picture: {
+    src: '/images/profile/desk.webp',
+    srcSet: '/images/profile/800/desk.webp 800w, /images/profile/desk.webp 1200w',
+    alt: `Illustration of ${site.name} at a desk, working at a monitor with a coffee beside them`,
+    width: 1200,
+    height: 889,
+  } satisfies Image,
 }
 
 export const capabilities: { title: string; tools: ToolMark[] }[] = [
@@ -29,14 +32,6 @@ export const capabilities: { title: string; tools: ToolMark[] }[] = [
   { title: 'AI Agents & Knowledge Bases', tools: [tools.toolB, tools.toolD, tools.toolR, tools.toolF, tools.toolT] },
   { title: 'Lead Enrichment & CRM Automation', tools: [tools.toolG, tools.toolH, tools.toolI, tools.toolL] },
   { title: 'Business App Integrations', tools: [tools.toolF, tools.toolI, tools.toolJ, tools.toolK] },
-]
-
-/** The visible technology stack, grouped by purpose rather than repeated by capability. */
-export const toolGroups: { title: string; tools: ToolMark[] }[] = [
-  { title: 'Workflow automation', tools: [tools.toolB, tools.toolJ, tools.toolG] },
-  { title: 'AI & voice agents', tools: [tools.toolO, tools.toolM, tools.toolA, tools.toolR] },
-  { title: 'CRM & lead management', tools: [tools.toolL, tools.toolH] },
-  { title: 'Data & business apps', tools: [tools.toolT, tools.toolC, tools.toolD, tools.toolF, tools.toolI, tools.toolK] },
 ]
 
 export type AboutCredential = {

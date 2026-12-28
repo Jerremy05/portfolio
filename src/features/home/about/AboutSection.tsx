@@ -1,36 +1,11 @@
-import { Link } from 'react-router'
-import { caseStudyPath } from '@/content/work'
 import { useRef } from 'react'
 import { ArrowUpRight } from '@phosphor-icons/react'
-import { aboutSection, capabilities, credentials, toolGroups, type AboutCredential } from '@/content/about'
+import { aboutSection, capabilities, credentials, type AboutCredential } from '@/content/about'
 import { certification, externalLinks, socials } from '@/content/site'
 import { personJsonLd } from '@/lib/seo'
 import './about.css'
 
-function ToolShelf() {
-  return (
-    <section className="tool-shelf" aria-labelledby="tool-title">
-      <header>
-        <h3 id="tool-title">Tools I use</h3>
-      </header>
-      <ul className="tool-shelf__groups">
-        {toolGroups.map(group => (
-          <li key={group.title} className="tool-shelf__group">
-            <h4>{group.title}</h4>
-            <ul className="tool-shelf__tools">
-              {group.tools.map(tool => (
-                <li key={tool.name}>
-                  <img src={tool.logo} alt="" width={22} height={22} fetchPriority="low" />
-                  <span>{tool.name}</span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+const pad2 = (n: number) => String(n).padStart(2, '0')
 
 const personLd = personJsonLd({
   description: aboutSection.lede,
@@ -78,6 +53,12 @@ export function Credential({ c }: { c: AboutCredential }) {
   )
 }
 
+/**
+ * About, "The floor": the desk illustration set large, standing on a
+ * hairline floor that runs edge to edge, the story set over its space; the four roles with their
+ * tools as raised paper keys and the credentials sit below the floor. The picture rises onto the
+ * floor as it scrolls in (CSS scroll-driven, compositor only; still under reduced motion).
+ */
 export function AboutSection() {
   const s = aboutSection
   return (
@@ -95,17 +76,18 @@ export function AboutSection() {
         <p className="ab__lead">
           {s.lead} <span>{s.leadQuiet}</span>
         </p>
-        <figure className="ab-flow">
-          <figcaption>{s.example.title}</figcaption>
-          <ol>
-            {s.example.steps.map(([label, detail]) => (
-              <li key={label}><span>{label}</span>{detail}</li>
-            ))}
-          </ol>
-          <Link to={caseStudyPath(s.example.project)}>
-            View the Asana case study <ArrowUpRight size={16} aria-hidden />
-          </Link>
-        </figure>
+        <div className="ab__pic">
+          <img
+            src={s.picture.src}
+            srcSet={s.picture.srcSet}
+            sizes="auto, (min-width: 1024px) 46vw, 92vw"
+            alt={s.picture.alt}
+            width={s.picture.width}
+            height={s.picture.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
 
       <div className="ab__below">
@@ -116,7 +98,23 @@ export function AboutSection() {
           </a>{' '}
           {s.note.rest}
         </p>
-        <ToolShelf />
+        <ul className="ab__caps">
+          {capabilities.map((c, i) => (
+            <li key={c.title} className="ab__cap">
+              <span className="ab__keys">
+                {c.tools.map((t) => (
+                  <span key={t.name} className="ab__key" title={t.name}>
+                    <img src={t.logo} alt={t.name} width={20} height={20} loading="lazy" decoding="async" />
+                  </span>
+                ))}
+              </span>
+              <span className="ab__cap-title">{c.title}</span>
+              <span className="ab__cap-i" aria-hidden>
+                {pad2(i + 1)}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <section id="certificates" className="ab__certificates" aria-labelledby="ab-certificates-title">
