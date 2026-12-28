@@ -35,7 +35,10 @@ function CapabilityMarquee() {
                   <ul className="ab-tools__logos">
                     {group.tools.map(tool => (
                       <li className="ab-tools__logo" key={tool.name} title={clone ? undefined : tool.name}>
-                        <img src={tool.logo} alt={clone ? '' : tool.name} width={30} height={30} decoding="async" />
+                        <span className="ab-tools__logo-mark">
+                          <img src={tool.logo} alt="" width={30} height={30} decoding="async" />
+                        </span>
+                        <span className="ab-tools__logo-name">{tool.name}</span>
                       </li>
                     ))}
                   </ul>

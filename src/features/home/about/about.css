@@ -176,8 +176,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 16px;
   width: var(--tool-card-width);
   padding: 18px 14px;
   border: var(--rule);
@@ -203,27 +203,41 @@
   text-wrap: balance;
 }
 .ab-tools__logos {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 6px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 .ab-tools__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+.ab-tools__logo-mark {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
   background: #f1f5ed;
 }
-.ab-tools__logo img {
+.ab-tools__logo-mark img {
   width: 24px;
   height: 24px;
   object-fit: contain;
+}
+.ab-tools__logo-name {
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 @keyframes ab-tools-loop {
   to { transform: translateX(-50%); }

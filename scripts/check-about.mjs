@@ -129,6 +129,9 @@ for (const [label, viewport, extra, theme] of [
   const marquee = page.locator('.ab-tools')
   check(await marquee.locator('.ab-tools__sequence:not([data-clone]) .ab-tools__group').count() === 4,
     `${label}: all four capability titles remain grouped with their tools`)
+  const toolLabels = await marquee.locator('.ab-tools__sequence:not([data-clone]) .ab-tools__logo-name').allTextContents()
+  check(toolLabels.length === 16 && toolLabels.every(name => name.trim().length > 0),
+    `${label}: each of the 16 tool placements has a visible name`)
   check(await marquee.locator('.ab-tools__sequence[data-clone]').getAttribute('aria-hidden') === 'true',
     `${label}: loop duplicate is hidden from assistive technology`)
   await marquee.scrollIntoViewIfNeeded()
