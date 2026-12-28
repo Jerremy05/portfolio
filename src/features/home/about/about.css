@@ -160,7 +160,7 @@
 .ab-tools__track {
   display: flex;
   width: max-content;
-  animation: ab-tools-loop 32s linear infinite;
+  animation: ab-tools-loop 16s linear infinite;
 }
 .ab-tools__sequence {
   display: flex;
