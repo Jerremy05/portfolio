@@ -3,8 +3,7 @@ import { site } from './site'
 import { tools } from './tools'
 
 /**
- * The Home About section: the desk illustration stands on a hairline floor with the lead over its
- * space; roles with tool logos as raised keys, credentials below.
+ * The Home About section: a portrait beside the lead, capabilities and credentials below.
  */
 export const aboutSection = {
   eyebrow: 'About',
@@ -18,13 +17,7 @@ export const aboutSection = {
     product: { label: 'my automation projects', href: '/#work' },
     rest: 'features demos of AI agents, connected workflows, and appointment booking.',
   },
-  picture: {
-    src: '/images/profile/desk.webp',
-    srcSet: '/images/profile/800/desk.webp 800w, /images/profile/desk.webp 1200w',
-    alt: `Illustration of ${site.name} at a desk, working at a monitor with a coffee beside them`,
-    width: 1200,
-    height: 889,
-  } satisfies Image,
+  picture: site.avatar satisfies Image,
 }
 
 export const capabilities: { title: string; tools: ToolMark[] }[] = [

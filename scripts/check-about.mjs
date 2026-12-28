@@ -42,6 +42,8 @@ const state = (page) =>
       navLit: document.querySelector('[data-nav-id="about"]')?.dataset.active === 'true',
       pic: { top: r(pic).top, bottom: r(pic).bottom, left: r(pic).left },
       stageBottom: r(stage).bottom,
+      stagePadding: parseFloat(getComputedStyle(stage).paddingBottom),
+      portraitSource: pic.querySelector('img').getAttribute('src'),
       lead: { bottom: r(lead).bottom, right: r(lead).right, left: r(lead).left, casing: getComputedStyle(lead).textTransform, weight: getComputedStyle(lead).fontWeight },
       stageColumns: getComputedStyle(stage).gridTemplateColumns.split(' ').length,
       ledeLeft: r(section.querySelector('.ab__lede')).left,
@@ -107,7 +109,8 @@ for (const [label, viewport, extra, theme] of [
   await page.waitForTimeout(900)
   let s = await state(page)
   await shot(page, `${label}-top`)
-  check(Math.abs(s.pic.bottom - s.stageBottom) <= 2, `${label}: the picture stands on the floor (pic ${Math.round(s.pic.bottom)}, floor ${Math.round(s.stageBottom)})`)
+  check(Math.abs(s.pic.bottom - (s.stageBottom - s.stagePadding)) <= 2, `${label}: portrait has consistent clearance above the divider`)
+  check(s.portraitSource === '/images/profile/avatar.webp', `${label}: About uses the existing sidebar portrait`)
   check(s.lead.casing === 'none' && Number(s.lead.weight) >= 300, `${label}: lead uses readable sentence-case typography`)
   check(Math.abs(s.ledeLeft - s.lead.left) <= 2 && Math.abs(s.noteLeft - s.lead.left) <= 2, `${label}: introductory text shares the same left edge`)
   if (s.stageColumns === 1) check(s.pic.top >= s.lead.bottom, `${label}: illustration stacks below lead`)

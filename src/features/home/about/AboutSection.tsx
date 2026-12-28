@@ -54,10 +54,8 @@ export function Credential({ c }: { c: AboutCredential }) {
 }
 
 /**
- * About, "The floor": the desk illustration set large, standing on a
- * hairline floor that runs edge to edge, the story set over its space; the four roles with their
- * tools as raised paper keys and the credentials sit below the floor. The picture rises onto the
- * floor as it scrolls in (CSS scroll-driven, compositor only; still under reduced motion).
+ * About: portrait and story share an editorial grid, with capabilities and credentials below.
+ * The portrait uses the existing scroll treatment and respects reduced motion.
  */
 export function AboutSection() {
   const s = aboutSection
@@ -79,8 +77,6 @@ export function AboutSection() {
         <div className="ab__pic">
           <img
             src={s.picture.src}
-            srcSet={s.picture.srcSet}
-            sizes="auto, (min-width: 1024px) 46vw, 92vw"
             alt={s.picture.alt}
             width={s.picture.width}
             height={s.picture.height}
