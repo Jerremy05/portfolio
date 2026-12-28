@@ -126,6 +126,21 @@ for (const [label, viewport, extra, theme] of [
     check(early.opacity < 0.9 && early.lift > 2, `${label}: entering, the picture is still rising (opacity ${early.opacity.toFixed(2)}, y ${early.lift.toFixed(1)})`)
   }
 
+  const marquee = page.locator('.ab-tools')
+  check(await marquee.locator('.ab-tools__sequence:not([data-clone]) .ab-tools__group').count() === 4,
+    `${label}: all four capability titles remain grouped with their tools`)
+  check(await marquee.locator('.ab-tools__sequence[data-clone]').getAttribute('aria-hidden') === 'true',
+    `${label}: loop duplicate is hidden from assistive technology`)
+  await marquee.scrollIntoViewIfNeeded()
+  if (label === 'reduced') {
+    check(await marquee.locator('.ab-tools__track').evaluate(el => getComputedStyle(el).animationName) === 'none',
+      `${label}: no automatic logo motion`)
+  } else {
+    await marquee.locator('.ab-tools__pause').click()
+    check(await marquee.locator('.ab-tools__track').evaluate(el => getComputedStyle(el).animationName) === 'none',
+      `${label}: visitor can stop logo motion and scroll the original groups`)
+    await marquee.locator('.ab-tools__pause').click()
+  }
   await page.locator('#about .ab__creds').scrollIntoViewIfNeeded()
   await page.locator('#about .ab__cred-preview').evaluateAll(images => Promise.all(images.map(i => i.decode())))
   await page.waitForTimeout(1000)

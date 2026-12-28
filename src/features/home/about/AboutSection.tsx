@@ -1,11 +1,9 @@
-import { useRef } from 'react'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { useRef, useState } from 'react'
+import { ArrowUpRight, Pause, Play } from '@phosphor-icons/react'
 import { aboutSection, capabilities, credentials, type AboutCredential } from '@/content/about'
 import { certification, externalLinks, socials } from '@/content/site'
 import { personJsonLd } from '@/lib/seo'
 import './about.css'
-
-const pad2 = (n: number) => String(n).padStart(2, '0')
 
 const personLd = personJsonLd({
   description: aboutSection.lede,
@@ -14,6 +12,42 @@ const personLd = personJsonLd({
   sameAs: [...socials.filter((s) => !s.partner).map((s) => s.href), ...(certification.href ? [certification.href] : [])],
   companyUrl: externalLinks.company,
 })
+
+/** Keep each capability and its associated tools together throughout the loop. */
+function CapabilityMarquee() {
+  const [paused, setPaused] = useState(false)
+  return (
+    <section className="ab-tools" aria-labelledby="ab-tools-title" data-paused={paused}>
+      <header className="ab-tools__header">
+        <h3 id="ab-tools-title">Tools I use</h3>
+        <button type="button" className="ab-tools__pause" onClick={() => setPaused(value => !value)} aria-controls="ab-tools-track">
+          {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+          {paused ? 'Resume motion' : 'Pause motion'}
+        </button>
+      </header>
+      <div className="ab-tools__viewport" role="region" aria-label="Tool groups" tabIndex={0}>
+        <div className="ab-tools__track" id="ab-tools-track">
+          {[false, true].map(clone => (
+            <ul className="ab-tools__sequence" key={String(clone)} aria-hidden={clone || undefined} data-clone={clone || undefined}>
+              {capabilities.map((group, index) => (
+                <li className="ab-tools__group" key={group.title} data-group={index}>
+                  <h4>{group.title}</h4>
+                  <ul className="ab-tools__logos">
+                    {group.tools.map(tool => (
+                      <li className="ab-tools__logo" key={tool.name} title={clone ? undefined : tool.name}>
+                        <img src={tool.logo} alt={clone ? '' : tool.name} width={30} height={30} decoding="async" />
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export function Credential({ c }: { c: AboutCredential }) {
   const preview = useRef<HTMLDialogElement>(null)
@@ -94,23 +128,7 @@ export function AboutSection() {
           </a>{' '}
           {s.note.rest}
         </p>
-        <ul className="ab__caps">
-          {capabilities.map((c, i) => (
-            <li key={c.title} className="ab__cap">
-              <span className="ab__keys">
-                {c.tools.map((t) => (
-                  <span key={t.name} className="ab__key" title={t.name}>
-                    <img src={t.logo} alt={t.name} width={20} height={20} loading="lazy" decoding="async" />
-                  </span>
-                ))}
-              </span>
-              <span className="ab__cap-title">{c.title}</span>
-              <span className="ab__cap-i" aria-hidden>
-                {pad2(i + 1)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <CapabilityMarquee />
       </div>
 
       <section id="certificates" className="ab__certificates" aria-labelledby="ab-certificates-title">

@@ -87,8 +87,8 @@
 
 .ab__below {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 5cqi, 56px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 5cqi, 48px);
   align-items: start;
   margin-top: clamp(24px, 4cqi, 40px);
 }
@@ -114,60 +114,136 @@
   text-decoration-color: var(--ink);
 }
 
-.ab__caps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
+/* Capability cards move as complete groups, so every label stays with its logos. */
+.ab-tools {
+  min-width: 0;
+  --tool-gap: 16px;
+  --tool-card-width: clamp(248px, 28cqi, 290px);
 }
-.ab__cap {
-  display: grid;
-  grid-template-columns: minmax(115px, 142px) minmax(0, 1fr) auto;
+.ab-tools__header {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  min-height: 64px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-4);
 }
-.ab__cap-title {
+.ab-tools__header h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.8cqi, 2rem);
+  font-weight: 550;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.ab-tools__pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  color: var(--ink-2);
+  font-size: .8125rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.ab-tools__pause:hover { color: var(--ink); }
+.ab-tools__pause:focus-visible, .ab-tools__viewport:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.ab-tools__viewport {
+  overflow: hidden;
+  padding-block: 8px 16px;
+  mask-image: linear-gradient(to right, transparent, #000 min(22px, 3%), #000 max(calc(100% - 22px), 97%), transparent);
+}
+.ab-tools__track {
+  display: flex;
+  width: max-content;
+  animation: ab-tools-loop 32s linear infinite;
+}
+.ab-tools__sequence {
+  display: flex;
+  gap: var(--tool-gap);
+  align-items: stretch;
+  flex: none;
+  margin: 0;
+  padding: 0 var(--tool-gap) 0 0;
+  list-style: none;
+}
+.ab-tools__group {
+  --group-tint: #548f87;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  width: var(--tool-card-width);
+  padding: 18px 14px;
+  border: var(--rule);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 84%, var(--group-tint));
+  color: var(--ink);
+}
+.ab-tools__group[data-group="1"] { --group-tint: #8878b6; }
+.ab-tools__group[data-group="2"] { --group-tint: #ae8a54; }
+.ab-tools__group[data-group="3"] { --group-tint: #6686b1; }
+:root[data-glass='on'] .ab-tools__group {
+  background: color-mix(in srgb, var(--glass-fill) 87%, var(--group-tint));
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-inner);
+}
+.ab-tools__group h4 {
+  margin: 0;
+  min-height: 2.8em;
   font-size: 1rem;
   font-weight: 550;
   line-height: 1.4;
-  letter-spacing: -0.015em;
+  letter-spacing: -.015em;
+  text-wrap: balance;
 }
-.ab__cap-i {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--type-label);
-  letter-spacing: 0.04em;
-}
-
-/* Tool logos as raised paper keys (the Work card material), overlapping like a stack of tiles. */
-.ab__keys {
+.ab-tools__logos {
   display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
-.ab__key {
+.ab-tools__logo {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 24%;
-  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
-  box-shadow:
-    var(--paper-tile-shadow),
-    inset 0 1.5px 0 var(--paper-light),
-    inset 0 -2px 0 var(--paper-bevel),
-    inset 0 0 0 1px var(--paper-line);
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: #f1f5ed;
 }
-.ab__key + .ab__key {
-  margin-left: -7px;
-}
-.ab__key > img {
-  width: 58%;
-  height: 58%;
+.ab-tools__logo img {
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  filter: drop-shadow(0 1px 0 var(--paper-light));
+}
+@keyframes ab-tools-loop {
+  to { transform: translateX(-50%); }
+}
+@media (hover: hover) {
+  .ab-tools__viewport:hover .ab-tools__track { animation-play-state: paused; }
+}
+.ab-tools__viewport:focus-within .ab-tools__track { animation-play-state: paused; }
+/* Pausing exposes a regular, keyboard-scrollable list, with no duplicate content. */
+.ab-tools[data-paused='true'] .ab-tools__viewport { overflow-x: auto; mask-image: none; }
+.ab-tools[data-paused='true'] .ab-tools__track { animation: none; }
+.ab-tools[data-paused='true'] .ab-tools__sequence[data-clone] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ab-tools__pause { display: none; }
+  .ab-tools__viewport { overflow-x: auto; mask-image: none; }
+  .ab-tools__track { animation: none; }
+  .ab-tools__sequence[data-clone] { display: none; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root[data-glass='on'] .ab-tools__group { background: var(--surface); box-shadow: none; }
 }
 
 /* ---------- Credentials ---------- */
@@ -311,23 +387,6 @@ a.ab__cred:focus-visible,
   .ab__pic {
     justify-self: center;
     width: min(100%, 280px);
-  }
-  .ab__below {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ab__cap {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 10px 12px;
-    padding: 14px 0;
-  }
-  .ab__keys {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  .ab__cap-i {
-    grid-row: 1;
-    grid-column: 2;
   }
 }
 
