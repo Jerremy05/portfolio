@@ -27,6 +27,7 @@ for (const run of [
 ]) {
   const context = await browser.newContext({ viewport: run.viewport, isMobile: run.isMobile, hasTouch: run.hasTouch })
   await context.addInitScript((t) => {
+    if (window !== window.top) return
     localStorage.setItem('pv2-theme', t)
     // The mail-app hand-off: record the URL instead of leaving the page.
     window.open = (url) => ((window.__mailto = String(url)), null)
