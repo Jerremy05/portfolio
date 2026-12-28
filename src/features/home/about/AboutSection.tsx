@@ -1,58 +1,27 @@
 import { Link } from 'react-router'
 import { caseStudyPath } from '@/content/work'
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react'
-import { aboutSection, capabilities, credentials, type AboutCredential } from '@/content/about'
+import { useRef } from 'react'
+import { ArrowUpRight } from '@phosphor-icons/react'
+import { aboutSection, capabilities, credentials, toolGroups, type AboutCredential } from '@/content/about'
 import { certification, externalLinks, socials } from '@/content/site'
 import { personJsonLd } from '@/lib/seo'
 import './about.css'
 
 function ToolShelf() {
-  const track = useRef<HTMLUListElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: false })
-
-  useEffect(() => {
-    const list = track.current!
-    const update = () => {
-      const start = list.scrollLeft <= 1
-      const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1
-      setEdges(old => old.start === start && old.end === end ? old : { start, end })
-    }
-    const observer = new ResizeObserver(update)
-    observer.observe(list)
-    list.addEventListener('scroll', update)
-    return () => {
-      observer.disconnect()
-      list.removeEventListener('scroll', update)
-    }
-  }, [])
-
-  const move = (direction: number) => {
-    const list = track.current!
-    const step = list.firstElementChild!.getBoundingClientRect().width
-    list.scrollBy({ left: direction * step })
-  }
-
   return (
     <section className="tool-shelf" aria-labelledby="tool-title">
       <header>
         <h3 id="tool-title">Tools I use</h3>
-        <button type="button" aria-label="Previous tool group" aria-controls="tool-track" disabled={edges.start} onClick={() => move(-1)}>
-          <ArrowLeft size={21} aria-hidden />
-        </button>
-        <button type="button" aria-label="Next tool group" aria-controls="tool-track" disabled={edges.end} onClick={() => move(1)}>
-          <ArrowRight size={21} aria-hidden />
-        </button>
       </header>
-      <ul ref={track} id="tool-track" tabIndex={0} aria-labelledby="tool-title">
-        {capabilities.map((group, index) => (
-          <li key={group.title}>
-            <h4><span aria-hidden>{String(index + 1).padStart(2, '0')}</span>{group.title}</h4>
-            <ul>
+      <ul className="tool-shelf__groups">
+        {toolGroups.map(group => (
+          <li key={group.title} className="tool-shelf__group">
+            <h4>{group.title}</h4>
+            <ul className="tool-shelf__tools">
               {group.tools.map(tool => (
                 <li key={tool.name}>
-                  <img src={tool.logo} alt="" width={24} height={24} fetchPriority="low" />
-                  {tool.name}
+                  <img src={tool.logo} alt="" width={22} height={22} fetchPriority="low" />
+                  <span>{tool.name}</span>
                 </li>
               ))}
             </ul>

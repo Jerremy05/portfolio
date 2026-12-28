@@ -31,6 +31,14 @@ export const capabilities: { title: string; tools: ToolMark[] }[] = [
   { title: 'Business App Integrations', tools: [tools.toolF, tools.toolI, tools.toolJ, tools.toolK] },
 ]
 
+/** The visible technology stack, grouped by purpose rather than repeated by capability. */
+export const toolGroups: { title: string; tools: ToolMark[] }[] = [
+  { title: 'Workflow automation', tools: [tools.toolB, tools.toolJ, tools.toolG] },
+  { title: 'AI & voice agents', tools: [tools.toolO, tools.toolM, tools.toolA, tools.toolR] },
+  { title: 'CRM & lead management', tools: [tools.toolL, tools.toolH] },
+  { title: 'Data & business apps', tools: [tools.toolT, tools.toolC, tools.toolD, tools.toolF, tools.toolI, tools.toolK] },
+]
+
 export type AboutCredential = {
   id: string
   title: string

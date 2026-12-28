@@ -92,6 +92,19 @@ for (const [label, viewport, extra, theme] of [
   check(layout.opacity === 1 && !layout.lift && !layout.animations, `${label}: workflow is readable without scrolling`)
   check(await page.locator('.ab-flow li').count() === 3, 'three workflow steps')
   check(await page.locator('.ab-flow a').getAttribute('href') === '/work/case-studies/site-2', 'link to Asana')
+  const toolLayout = await page.locator('.tool-shelf').evaluate(el => ({
+    groups: el.querySelectorAll('.tool-shelf__group').length,
+    tools: [...el.querySelectorAll('.tool-shelf__tools li')].map(item => item.textContent.trim()),
+    controls: el.querySelectorAll('button').length,
+    overflow: el.scrollWidth > el.clientWidth + 1,
+    groupOverflow: [...el.querySelectorAll('.tool-shelf__group')].some(group => group.scrollWidth > group.clientWidth + 1),
+  }))
+  check(toolLayout.groups === 4 && toolLayout.tools.length === 15 &&
+    new Set(toolLayout.tools).size === 15, `${label}: four groups with 15 distinct tools`)
+  check(toolLayout.controls === 0 && !toolLayout.overflow && !toolLayout.groupOverflow,
+    `${label}: tools are all visible without carousel controls or horizontal overflow`)
+  await page.locator('.tool-shelf').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await shot(page, `${label}-tools`)
   await page.locator('#about .ab__creds').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await page.locator('#about .ab__cred-preview').evaluateAll(images => Promise.all(images.map(i => i.decode())))
   await page.waitForTimeout(1000)
