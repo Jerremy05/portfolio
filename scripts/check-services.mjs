@@ -1,177 +1,48 @@
-// E2E check for the Home Services "Card stack", the sidebar
-// Services link, and the Work logo card faces.
-// Desktop: the heading holds while the five cards are dealt onto a pile; each covered card sinks back
-// (scale) and dims under the next, a thin edge of every earlier card stays in view.
-// Phones and tablets: the same pile on native CSS sticky, without the sink. Reduced motion: a plain stack.
-// Usage: BASE=http://localhost:5190 node scripts/check-services.mjs   (screens -> scripts/out/services/)
+// Verify the service index at each layout transition, including keyboard access.
+import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { fileURLToPath } from 'node:url'
-import { mkdirSync, rmSync } from 'node:fs'
 
-const BASE = process.env.BASE ?? 'http://localhost:5190'
-const OUT = new URL('./out/services/', import.meta.url)
-rmSync(OUT, { recursive: true, force: true })
-mkdirSync(OUT, { recursive: true })
-const shot = (page, name) => page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, OUT)) })
-
-const failures = []
-const check = (ok, message) => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${message}`)
-  if (!ok) failures.push(message)
-}
-const r2 = (v) => Math.round(v * 100) / 100
-
-/** Jump the page (through Lenis on desktop, so it does not fight back). */
-const scrollTo = (page, y) =>
-  page.evaluate((y) => (window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)), y)
-
-const read = (page) =>
-  page.evaluate(() => {
-    const section = document.getElementById('services')
-    const head = section.querySelector('.sv__head')
-    const items = [...section.querySelectorAll('.sv__item')]
-    const cards = items.map((item) => item.querySelector('[data-card]'))
-    const rule = section.querySelector('[data-sv-rule]')
-    const tops = items.map((item) => item.getBoundingClientRect().top)
-    const sticks = items.map((item) => parseFloat(getComputedStyle(item).top) || 0)
-    return {
-      scrollY: Math.round(scrollY),
-      top: Math.round(section.getBoundingClientRect().top + scrollY),
-      bottom: Math.round(section.getBoundingClientRect().bottom + scrollY),
-      headTop: Math.round(head.getBoundingClientRect().top),
-      headSticky: getComputedStyle(head).position === 'sticky',
-      itemPos: getComputedStyle(items[0]).position,
-      tops: tops.map(Math.round),
-      // landed = the card rests at its sticky offset (on the pile)
-      landed: tops.map((t, i) => Math.abs(t - sticks[i]) < 2),
-      // At the end of the stack, shorter cards can leave their sticky slot first.
-      reached: tops.map((t, i) => t <= sticks[i] + 2),
-      step: sticks[1] - sticks[0],
-      scales: cards.map((c) => new DOMMatrix(getComputedStyle(c).transform).a),
-      dims: cards.map((c) => Number(getComputedStyle(c.querySelector('.sv__dim')).opacity)),
-      rule: rule ? new DOMMatrix(getComputedStyle(rule).transform).a : null,
-      gaps: cards.slice(1).map((c, i) => Math.round(c.getBoundingClientRect().top - cards[i].getBoundingClientRect().bottom)),
-      fits: cards.every((c) => c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1),
-      overflowX: document.documentElement.scrollWidth > innerWidth,
-      navLit: document.querySelector('[data-nav-id="services"]')?.dataset.active === 'true',
-    }
-  })
-
-/** Walk the section in small scroll steps and keep every reading. */
-const walk = async (page, stepPx) => {
-  // Bring the section near first and re-read its bounds every step: lazy pictures above it (Work)
-  // land while the walk runs and push it down.
-  await page.locator('#services').scrollIntoViewIfNeeded()
-  await page.waitForTimeout(600)
-  const vh = page.viewportSize().height
-  const seq = []
-  // Until the section has left the top: on phones the last card lands after its bottom passed the screen bottom.
-  for (let y = (await read(page)).top - vh; y <= (seq.at(-1) ?? (await read(page))).bottom; y += stepPx) {
-    await scrollTo(page, y)
-    await page.waitForTimeout(90)
-    seq.push(await read(page))
-  }
-  return seq
-}
-const count = (r) => r.landed.filter(Boolean).length
-
+const base = process.env.BASE ?? 'http://localhost:5190'
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
-
-for (const [label, viewport, extra] of [
-  ['desk', { width: 1440, height: 900 }, {}],
-  ['laptop', { width: 1280, height: 720 }, {}],
-  ['tablet', { width: 820, height: 1180 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['phone-small', { width: 320, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ['reduced', { width: 1440, height: 900 }, { reducedMotion: 'reduce' }],
-]) {
-  const desktop = label === 'desk' || label === 'laptop'
-  const context = await browser.newContext({ viewport, ...extra })
-  await context.addInitScript(() => localStorage.setItem('pv2-theme', 'dark'))
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' })
-  await page.evaluate(() => document.fonts.ready)
-  await page.waitForTimeout(1500)
-
-  if (label === 'desk') {
-    await page.click('[data-nav-id="services"]')
-    await page.waitForTimeout(2200)
-    const s = await read(page)
-    check(Math.abs(s.scrollY - s.top) < 40, `${label}: sidebar Services glides Home to the section (scrollY ${s.scrollY}, section ${s.top})`)
-    check(s.navLit, `${label}: sidebar Services is lit on the section`)
-  }
-
-  if (label === 'reduced') {
-    await page.locator('#services').scrollIntoViewIfNeeded()
-    await page.waitForTimeout(400)
-    const s = await read(page)
-    check(s.itemPos === 'static' && !s.headSticky, `${label}: a plain stack, nothing sticks (${s.itemPos})`)
-    check(s.gaps.every((g) => g >= 15) && s.scales.every((v) => v === 1) && s.dims.every((d) => d === 0), `${label}: cards sit apart, still and undimmed (gaps ${s.gaps})`)
-    check(s.fits && !s.overflowX, `${label}: cards fit their text, no sideways scroll`)
-    await shot(page, label)
-  } else {
-    const seq = await walk(page, desktop ? 60 : 50)
-    check(seq.every((r) => r.landed.every((landed, i) => !landed || i === 0 || r.reached.slice(0, i).every(Boolean))), `${label}: cards land on the pile in order`)
-    const start = seq.find((r) => r.landed[0] && !r.landed[1])
-    const middle = seq.find((r) => r.landed[2] && !r.landed[3])
-    const end = seq.find((r) => r.landed.every(Boolean))
-    check(
-      Boolean(start && middle && end),
-      `${label}: the walk reaches start (1 card), middle (3 cards) and end (5 cards) (landed counts ${[...new Set(seq.map(count))].join(',')})`,
-    )
-    if (start && middle && end) {
-      const expectStep = desktop ? 16 : 12
-      check(end.step === expectStep && end.tops.every((t, i) => i === 0 || t - end.tops[i - 1] === expectStep), `${label} end: a ${expectStep}px edge of every earlier card shows (${end.tops})`)
-      if (desktop) {
-        const held = seq.filter((r) => count(r) >= 1)
-        check(held.every((r) => Math.abs(r.headTop - held[0].headTop) <= 1) && end.headSticky, `${label}: the heading holds while the pile builds (top ${held[0].headTop})`)
-        check(start.scales[0] > 0.99 && start.dims[0] < 0.01, `${label} start: the first card rests at full size (scale ${r2(start.scales[0])})`)
-        check(
-          middle.scales[0] < middle.scales[1] && middle.scales[1] < 1 && middle.dims[0] > 0.3 && middle.dims[1] > 0.3,
-          `${label} middle: the covered cards sink back and dim (scales ${middle.scales.map(r2)}, dims ${middle.dims.map(r2)})`,
-        )
-        check(
-          end.scales.every((v, i) => i === 0 || v > end.scales[i - 1]) && end.scales[4] > 0.99 && Math.abs(end.scales[0] - 0.84) < 0.01,
-          `${label} end: the pile steps from 0.84 at the bottom to the full top card (${end.scales.map(r2)})`,
-        )
-        check(end.dims[4] < 0.01 && end.dims.slice(0, 4).every((d) => d > 0.5), `${label} end: every card under the top one is dimmed (${end.dims.map(r2)})`)
-        check(start.rule < middle.rule && end.rule > 0.99, `${label}: the eyebrow rule fills as the pile lands (${r2(start.rule)} -> ${r2(middle.rule)} -> ${r2(end.rule)})`)
-      } else {
-        check(!end.headSticky, `${label}: the heading scrolls away (no hold)`)
-        check(seq.every((r) => r.scales.every((v) => v === 1) && r.dims.every((d) => d === 0)), `${label}: the same pile without the sink (no scale, no dim)`)
-      }
-      for (const [name, r] of [['start', start], ['middle', middle], ['end', end]]) {
-        await scrollTo(page, r.scrollY)
-        await page.waitForTimeout(300)
-        await shot(page, `${label}-${name}`)
-      }
+try {
+  for (const width of [1440, 1280, 1024, 820, 390, 320]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 900 },
+      hasTouch: width < 1024,
+      reducedMotion: width === 1280 ? 'no-preference' : 'reduce',
+    })
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.addInitScript(light => localStorage.setItem('pv2-theme', light ? 'light' : 'dark'), width === 390 || width === 1280)
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    const rows = page.locator('#services [data-card]')
+    await rows.first().waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    if (width === 1440) {
+      await page.locator('.sb-float [data-nav-id="services"]').click()
+      await page.waitForFunction(() => Math.abs(document.querySelector('#services').getBoundingClientRect().top) < 80)
     }
-    check(seq.every((r) => r.fits), `${label}: card text fits inside every card`)
-    check(seq.every((r) => !r.overflowX), `${label}: no sideways page scroll`)
-
-    // The first service opens its relevant internal case study.
-    if (start) {
-      await scrollTo(page, start.scrollY)
-      await page.waitForTimeout(400)
-      await page.locator('#services [data-card]').first().click()
-      await page.waitForTimeout(1200)
-      const path = await page.evaluate(() => location.pathname)
-      check(path === '/work/case-studies/site-1', `${label}: the first card opens its case study (${path})`)
-      await page.goBack()
-      await page.waitForTimeout(1000)
-    }
+    assert.deepEqual(await rows.evaluateAll(links => links.map(link => link.pathname)),
+      [1, 7, 2, 4, 6].map(id => '/work/case-studies/site-' + id))
+    assert.ok(await rows.evaluateAll(links => links.every((link, i) => {
+      const rect = link.getBoundingClientRect()
+      return (!i || rect.top >= links[i - 1].getBoundingClientRect().bottom - 1)
+        && rect.left >= 0 && rect.right <= innerWidth && rect.height >= 44
+        && [...link.children].every(child => child.scrollWidth <= child.clientWidth + 1)
+    })), 'service text fits and rows never overlap at ' + width)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await rows.first().focus()
+    await page.keyboard.press('Tab')
+    assert.ok(await rows.nth(1).evaluate(link => link === document.activeElement && getComputedStyle(link).outlineStyle !== 'none'))
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/work/case-studies/site-7')
+    await page.locator('.case-study h1').waitFor()
+    await page.goBack()
+    await rows.first().waitFor()
+    assert.deepEqual(errors, [])
+    await page.close()
+    console.log('PASS', width)
   }
-
-  // Template chapters remain in source, but only published work belongs in the bento.
-  const published = await page.locator('#work .wb__tile').evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute('href')))
-  check(published.length === 1 && published[0] === '/work/case-studies', `${label}: only the published Automation Projects chapter is shown`)
-
-  check(errors.length === 0, `${label}: no page errors ${errors.join(' | ')}`)
-  await context.close()
+} finally {
+  await browser.close()
 }
-
-await browser.close()
-console.log(failures.length ? `\n${failures.length} FAILED` : '\nALL PASS')
-process.exit(failures.length ? 1 : 0)

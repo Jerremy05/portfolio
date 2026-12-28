@@ -26,7 +26,7 @@ const measure = (page) =>
       const r = range.getBoundingClientRect()
       return { left: Math.round(r.left), right: Math.round(r.right), weight: getComputedStyle(el).fontWeight, size: parseFloat(getComputedStyle(el).fontSize) }
     })
-    const sub = document.querySelector('.hero__sub').getBoundingClientRect()
+    const sub = document.querySelector('.hero__foot').getBoundingClientRect()
     return {
       hero: { left: Math.round(hero.left), right: Math.round(hero.right) },
       lines,
@@ -57,9 +57,9 @@ for (const c of cases) {
   const m = await measure(page)
 
   check((await page.title()).startsWith(`${NAME} |`), `${c.name}: page title`)
-  check(m.lines[0].weight === '100' && m.lines[1].weight === '700', `${c.name}: thin line over bold line`)
+  check(m.lines[0].weight === '240' && m.lines[1].weight === '650', `${c.name}: thin line over bold line`)
   check(m.lines.every((l) => l.left >= m.hero.left && l.right <= m.hero.right), `${c.name}: both headline lines fit (${JSON.stringify(m.lines)})`)
-  check(Math.abs(m.subCenter - m.heroCenter) <= 2, `${c.name}: centered (${m.subCenter} vs ${m.heroCenter})`)
+  check(Math.abs(m.subCenter - m.heroCenter) <= 2, `${c.name}: text grid centered (${m.subCenter} vs ${m.heroCenter})`)
   check(!m.overflow, `${c.name}: no horizontal overflow`)
   check(errors.length === 0, `${c.name}: no page errors ${errors.join(' | ')}`)
   console.log(`      font ${m.lines[1].size}px, title top ${m.titleTop}px`)

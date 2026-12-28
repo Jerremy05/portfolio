@@ -146,6 +146,8 @@ export const screenItems: WorkItem[] = screens.map((s) => ({
   summary: s.summary,
   image: screen(s.id, `${s.name}, a workspace screen`, 1600, 900),
 }))
+const bookingFlow = workflowIllustrations['site-1']
+
 
 /**
  * The Work chapters, in bento order. Add, remove or reorder a chapter here; the bento, the sheets and
@@ -208,7 +210,7 @@ export const workChapters: WorkChapter[] = [
     {
       id: 'case-studies',
       title: 'Automation Projects',
-      tile: { ...workflowIllustrations['site-1'], alt: workflowIllustrations['site-1'].summary },
+      tile: bookingFlow ? { ...bookingFlow, alt: bookingFlow.summary } : undefined,
       line: 'AI agents and workflows built to solve practical business needs.',
       count: sampleSites.length,
       unit: 'projects',
