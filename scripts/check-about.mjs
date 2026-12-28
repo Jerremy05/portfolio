@@ -1,6 +1,5 @@
-// E2E check for the Home About section ("The floor"): placement after Services, the sidebar About
-// link, Person JSON-LD, the picture standing on the floor (beside the lead on desktop, under it on phones),
-// the scroll-in rise, logos, overflow.
+// Check the About workflow, profile, navigation and credentials.
+import { fileURLToPath } from 'node:url'
 // Usage: BASE=http://localhost:5190 node scripts/check-about.mjs   (screens -> scripts/out/about/)
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
@@ -8,12 +7,10 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 const BASE = process.env.BASE ?? 'http://localhost:5190'
 // The site name, read from the identity file, so the page-title checks follow whatever you put there.
 const NAME = readFileSync(new URL('../src/content/site.ts', import.meta.url), 'utf8').match(/name: '([^']*)'/)[1]
-// The credential id the Person JSON-LD carries: the certification detail without its "Member ID" / "Credential ID" prefix.
-const CREDENTIAL_ID = readFileSync(new URL('../src/content/site.ts', import.meta.url), 'utf8').match(/detail: '([^']*)'/)[1].replace(/^(Member|Credential) ID /, '')
 const OUT = new URL('./out/about/', import.meta.url)
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
-const shot = (page, name) => page.screenshot({ path: new URL(`${name}.png`, OUT).pathname.slice(1) })
+const shot = (page, name) => page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, OUT)) })
 
 const failures = []
 const check = (ok, message) => {
@@ -21,19 +18,11 @@ const check = (ok, message) => {
   if (!ok) failures.push(message)
 }
 
-/** Put the About section's top at screen y = offset. */
-const sectionAt = (page, offset) =>
-  page.evaluate((offset) => {
-    const y = document.getElementById('about').getBoundingClientRect().top + scrollY - offset
-    window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)
-  }, offset)
-
 const state = (page) =>
   page.evaluate(() => {
     const section = document.getElementById('about')
     const r = (el) => el.getBoundingClientRect()
-    const pic = section.querySelector('.ab__pic')
-    const stage = section.querySelector('.ab__stage')
+    const flow = section.querySelector('.ab-flow')
     const lead = section.querySelector('.ab__lead')
     const order = [...document.querySelectorAll('.app-main__inner > section[id]')].map((s) => s.id)
     return {
@@ -41,17 +30,16 @@ const state = (page) =>
       scrollY: Math.round(scrollY),
       top: Math.round(r(section).top + scrollY),
       navLit: document.querySelector('[data-nav-id="about"]')?.dataset.active === 'true',
-      pic: { top: r(pic).top, bottom: r(pic).bottom, left: r(pic).left },
-      stageBottom: r(stage).bottom,
+      flow: { top: r(flow).top, bottom: r(flow).bottom, left: r(flow).left },
       lead: { bottom: r(lead).bottom, right: r(lead).right },
-      opacity: parseFloat(getComputedStyle(pic).opacity),
-      lift: new DOMMatrix(getComputedStyle(pic).transform).m42,
-      animations: pic.getAnimations().length,
+      opacity: parseFloat(getComputedStyle(flow).opacity),
+      lift: new DOMMatrix(getComputedStyle(flow).transform).m42,
+      animations: flow.getAnimations().length,
       overflowX: document.documentElement.scrollWidth > innerWidth,
     }
   })
 
-const browser = await chromium.launch()
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 
 for (const [label, viewport, extra, theme] of [
   ['desk', { width: 1440, height: 900 }, {}, 'dark'],
@@ -62,7 +50,7 @@ for (const [label, viewport, extra, theme] of [
 ]) {
   const phone = label === 'phone'
   const context = await browser.newContext({ viewport, ...extra })
-  await context.addInitScript((t) => localStorage.setItem('pv2-theme', t), theme)
+  await context.addInitScript((t) => window === window.top && localStorage.setItem('pv2-theme', t), theme)
   const page = await context.newPage()
   const errors = []
   const bad = []
@@ -77,7 +65,7 @@ for (const [label, viewport, extra, theme] of [
       h2: document.querySelector('#about h2')?.textContent.trim(),
       ld: [...document.querySelectorAll('#about script[type="application/ld+json"]')].map((s) => s.textContent),
     }))
-    check(head.h1 === 1 && head.h2 === `Hi, I'm ${NAME}.`, `Home keeps one h1; About heads with an h2 (${head.h2})`)
+    check(head.h1 === 1 && head.h2 === `Hi, I'm ${NAME.split(" ")[0]}.`, `Home keeps one h1; About heads with an h2 (${head.h2})`)
     let p = null
     try {
       p = JSON.parse(head.ld[0])['@graph'][0]
@@ -85,45 +73,32 @@ for (const [label, viewport, extra, theme] of [
       check(false, `Person JSON-LD parses (${e.message})`)
     }
     check(p?.['@type'] === 'Person' && p['@id']?.endsWith('/#person'), 'JSON-LD: the #person node the other pages point at')
-    check(p?.hasCredential?.identifier === CREDENTIAL_ID && p?.sameAs?.length >= 4, `JSON-LD: certification ${CREDENTIAL_ID} and ${p?.sameAs?.length} profiles`)
+    check(!p?.hasCredential && p?.sameAs?.length >= 2, 'Person links to published profiles and omits the placeholder credential')
 
     await page.click('[data-nav-id="about"]')
     await page.waitForTimeout(2400)
     const s = await state(page)
     const at = s.order.indexOf('about')
-    check(s.order[at - 1] === 'services' && s.order[at + 1] === 'proof', `About is the section after Services, before Proof (${s.order.join(', ')})`)
+    check(s.order[at - 1] === 'services' && s.order[at + 1] === 'contact', `About is the section after Services, before Contact (${s.order.join(', ')})`)
     check(Math.abs(s.scrollY - s.top) < 40, `sidebar About glides Home to the section (scrollY ${s.scrollY}, section ${s.top})`)
     check(s.navLit, 'sidebar About is lit on the section')
   }
 
-  // The floor 60px above the screen's bottom edge: the whole picture is on screen, so it has landed.
-  await page.evaluate(() => {
-    const y = document.querySelector('#about .ab__stage').getBoundingClientRect().bottom + scrollY - innerHeight + 60
-    window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y)
-  })
-  await page.waitForTimeout(900)
-  let s = await state(page)
+  await page.locator('.ab__stage').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const layout = await state(page)
   await shot(page, `${label}-top`)
-  check(Math.abs(s.pic.bottom - s.stageBottom) <= 2, `${label}: the picture stands on the floor (pic ${Math.round(s.pic.bottom)}, floor ${Math.round(s.stageBottom)})`)
-  if (phone) check(s.pic.top >= s.lead.bottom, `${label}: the picture sits under the lead`)
-  else check(s.pic.left >= s.lead.right - 40, `${label}: the lead keeps clear of the picture (lead right ${Math.round(s.lead.right)}, pic left ${Math.round(s.pic.left)})`)
-  if (label === 'reduced') check(s.animations === 0 && s.opacity === 1, `${label}: no scroll animation, the picture simply stands there`)
-  else check(s.opacity > 0.99 && Math.abs(s.lift) < 1, `${label}: the picture has risen into place (opacity ${s.opacity}, y ${s.lift.toFixed(1)})`)
-
-  if (!phone && label !== 'reduced') {
-    // Entering from below: the picture is still on its way up.
-    await sectionAt(page, viewport.height - 260)
-    await page.waitForTimeout(600)
-    const early = await state(page)
-    check(early.opacity < 0.9 && early.lift > 2, `${label}: entering, the picture is still rising (opacity ${early.opacity.toFixed(2)}, y ${early.lift.toFixed(1)})`)
-  }
-
-  await page.locator('#about .ab__creds').scrollIntoViewIfNeeded()
+  check(phone ? layout.flow.top >= layout.lead.bottom : layout.flow.left >= layout.lead.right,
+    `${label}: workflow clears the introduction`)
+  check(layout.opacity === 1 && !layout.lift && !layout.animations, `${label}: workflow is readable without scrolling`)
+  check(await page.locator('.ab-flow li').count() === 3, 'three workflow steps')
+  check(await page.locator('.ab-flow a').getAttribute('href') === '/work/case-studies/site-2', 'link to Asana')
+  await page.locator('#about .ab__creds').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await page.locator('#about .ab__cred-preview').evaluateAll(images => Promise.all(images.map(i => i.decode())))
   await page.waitForTimeout(1000)
   await shot(page, `${label}-below`)
-  const imgs = await page.evaluate(() => [...document.querySelectorAll('#about img')].filter((i) => getComputedStyle(i).display !== 'none' && !(i.complete && i.naturalWidth > 0)).map((i) => i.src))
-  check(imgs.length === 0, `${label}: the picture, every tool key and every shown badge load (the other theme's copy is hidden)${imgs.length ? ` (broken: ${imgs.join(', ')})` : ''}`)
-  s = await state(page)
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('#about img')].filter((i) => i.getClientRects().length > 0 && !(i.complete && i.naturalWidth > 0)).map((i) => i.src))
+  check(imgs.length === 0, `${label}: every tool key and every shown badge load (the other theme's copy is hidden)${imgs.length ? ` (broken: ${imgs.join(', ')})` : ''}`)
+  const s = await state(page)
   check(!s.overflowX, `${label}: no sideways page scroll`)
   check(errors.length === 0, `${label}: no page errors${errors.length ? ` (${errors.join(' | ')})` : ''}`)
   check(bad.length === 0, `${label}: no 4xx/5xx responses${bad.length ? ` (${bad.join(', ')})` : ''}`)

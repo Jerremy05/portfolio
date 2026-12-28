@@ -1,11 +1,6 @@
 import type { Image, ToolMark } from './schema'
-import { site } from './site'
 import { tools } from './tools'
 
-/**
- * The Home About section: the desk illustration stands on a hairline floor with the lead over its
- * space; roles with tool logos as raised keys, credentials below.
- */
 export const aboutSection = {
   eyebrow: 'About',
   titleThin: "Hi, I'm",
@@ -18,13 +13,15 @@ export const aboutSection = {
     product: { label: 'my automation projects', href: '/#work' },
     rest: 'features demos of AI agents, connected workflows, and appointment booking.',
   },
-  picture: {
-    src: '/images/profile/desk.webp',
-    srcSet: '/images/profile/800/desk.webp 800w, /images/profile/desk.webp 1200w',
-    alt: `Illustration of ${site.name} at a desk, working at a monitor with a coffee beside them`,
-    width: 1200,
-    height: 889,
-  } satisfies Image,
+  example: {
+    project: 'site-2',
+    title: 'Lead follow-up in Asana',
+    steps: [
+      ['Capture', 'A new inquiry becomes a lead in Asana.'],
+      ['Trigger', 'The team updates the lead’s status.'],
+      ['Action', 'When a lead needs a follow-up, the workflow creates a task.'],
+    ],
+  },
 }
 
 export const capabilities: { title: string; tools: ToolMark[] }[] = [
