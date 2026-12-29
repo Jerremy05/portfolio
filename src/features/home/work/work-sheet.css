@@ -1,7 +1,7 @@
 /*
  * Work chapter sheet. A native <dialog> filling the viewport (top layer, so the transformed
  * `.app-main__inner` cannot trap it), our own scrim, and a sheet in the sidebar's material.
- * No backdrop-filter: the signal-flow canvas animates underneath and a blur over it costs every frame.
+ * Glass overrides are in glass.css; avoid nested backdrop filters in scrolling cards.
  * Motion lives in use-sheet.ts; this file only lays out.
  */
 
@@ -44,7 +44,6 @@
   background: var(--surface);
   box-shadow: var(--shadow-float);
   outline: none;
-  will-change: transform;
 }
 
 /* ---------- Grab bar + header (the drag handle) ---------- */
@@ -75,7 +74,6 @@
   justify-content: space-between;
   padding: 0 20px 20px;
   touch-action: none;
-  transition: box-shadow 200ms ease;
 }
 .sh__head[data-scrolled] {
   box-shadow: 0 1px 0 var(--line);
@@ -128,6 +126,7 @@
   min-height: 0;
   padding: 8px 20px max(40px, env(safe-area-inset-bottom));
   overflow-y: auto;
+  scroll-behavior: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
