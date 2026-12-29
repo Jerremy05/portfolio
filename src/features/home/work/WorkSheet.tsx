@@ -5,7 +5,6 @@ import { caseStudyPath, sampleSites } from '@/content/work'
 import { HeadMeta } from '@/app/PageMeta'
 import { chapterPath, workChapters } from '@/content/home'
 import type { WorkChapter, WorkItem } from '@/content/schema'
-import { gsap, MOTION_CONDITIONS, spring } from '@/lib/motion/gsap'
 import { chapterJsonLd, chapterTitle } from '@/lib/seo'
 import { useSheet } from './use-sheet'
 import './work-sheet.css'
@@ -15,8 +14,8 @@ type SheetState = { sheet?: boolean } | null
 /**
  * The showcase for one Work chapter, at its own URL (/work/<chapter>) so it can be shared, indexed
  * and opened directly. A native modal <dialog> (focus trap, Escape, top layer) holding a sheet that
- * rises over Home. Closing goes back in history when the visitor came from Home, so Back closes it
- * too. The last chapter stays rendered while the sheet leaves.
+ * opens immediately over Home. Closing goes back in history when the visitor came from Home, so Back closes it
+ * too.
  */
 export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
   const navigate = useNavigate()
@@ -35,7 +34,7 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
     onClosed: () => setShown(null),
   })
 
-  // New chapter (opened, or "Next" inside the sheet): back to the top and bring the builds in.
+  // New chapter (opened, or "Next" inside the sheet): back to the top without a reveal tween.
   const bodyRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -43,12 +42,6 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
     if (!body || !shown) return
     body.scrollTop = 0
     headRef.current?.removeAttribute('data-scrolled')
-    if (window.matchMedia(MOTION_CONDITIONS.reduce).matches) return
-    const items = Array.from(body.querySelectorAll('[data-reveal]')).slice(0, 8)
-    const tween = gsap.from(items, { y: 22, autoAlpha: 0, stagger: 0.045, delay: 0.08, ...spring({ response: 0.55 }) })
-    return () => {
-      tween.revert()
-    }
   }, [shown])
 
   const onBodyScroll = () => {

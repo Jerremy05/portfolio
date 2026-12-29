@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
-import { gsap, MOTION_CONDITIONS, spring } from '@/lib/motion/gsap'
+import { gsap, spring } from '@/lib/motion/gsap'
 import { setScrollLock } from '@/lib/motion/smooth-scroll'
 
 /** Apple's momentum projection (Designing Fluid Interfaces): where a flick would come to rest. */
@@ -10,9 +10,8 @@ const rubberband = (overshoot: number, size: number, c = 0.55) => (overshoot * s
 const DRAG_SLOP = 6
 
 /**
- * Drives the chapter sheet. `open` comes from the URL; the sheet rises on a critically damped
- * spring, leaves the way it came, and can be grabbed or reversed at any moment (every tween
- * starts from the live position). The grab bar and header drag 1:1; a flick or a pull past a
+ * Drives the chapter sheet. `open` comes from the URL; opening and closing are immediate.
+ * The grab bar and header drag 1:1; a flick or a pull past a
  * third of the height asks to close. Returns the refs to attach plus the drag handler.
  */
 export function useSheet({ open, onRequestClose, onClosed }: { open: boolean; onRequestClose: () => void; onClosed: () => void }) {
@@ -29,31 +28,24 @@ export function useSheet({ open, onRequestClose, onClosed }: { open: boolean; on
     const panel = panelRef.current
     const scrim = scrimRef.current
     if (!dialog || !panel || !scrim) return
-    const reduce = window.matchMedia(MOTION_CONDITIONS.reduce).matches
     gsap.killTweensOf([panel, scrim])
 
     if (open) {
+      // Reset any previous drag offset before showing the dialog; no entrance tween.
+      gsap.set(panel, { clearProps: 'transform,opacity,visibility' })
+      gsap.set(scrim, { clearProps: 'opacity' })
       if (!dialog.open) {
         dialog.showModal()
         setScrollLock(true)
-        gsap.set(panel, reduce ? { y: 0, autoAlpha: 0 } : { y: window.innerHeight, autoAlpha: 1 })
-        gsap.set(scrim, { opacity: 0 })
       }
-      // Focus the panel itself, not the first button, so no focus ring flashes on Close.
       panel.focus({ preventScroll: true })
-      gsap.to(scrim, { opacity: 1, duration: 0.3, ease: 'power1.out' })
-      gsap.to(panel, reduce ? { autoAlpha: 1, duration: 0.2 } : { y: 0, ...spring({ response: 0.42 }) })
       return
     }
 
     if (!dialog.open) return
-    const finish = () => {
-      dialog.close()
-      setScrollLock(false)
-      callbacks.current.onClosed()
-    }
-    gsap.to(scrim, { opacity: 0, duration: 0.28, ease: 'power1.in' })
-    gsap.to(panel, reduce ? { autoAlpha: 0, duration: 0.18, onComplete: finish } : { y: panel.offsetHeight + 40, ...spring({ response: 0.34 }), onComplete: finish })
+    dialog.close()
+    setScrollLock(false)
+    callbacks.current.onClosed()
   }, [open])
 
   // Unmounting with the sheet up (leaving Home) must not leave the page frozen.
