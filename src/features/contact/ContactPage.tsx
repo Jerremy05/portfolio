@@ -33,8 +33,14 @@ function ContactSheet({ nested }: { nested: boolean }) {
         <details className="ct-faq">
           <summary className="ct-faq__summary">
             <H id="ct-faq-title" className="ct-plate__title">
-              {c.faqTitle}. <span>{c.faqSub}</span>
-              <CaretDown size={20} weight="bold" aria-hidden />
+              <span className="ct-faq__copy">
+                {c.faqTitle}. <span>{c.faqSub}</span>
+              </span>
+              <span className="ct-faq__control">
+                <span className="ct-faq__show">Show FAQs</span>
+                <span className="ct-faq__hide">Hide FAQs</span>
+                <CaretDown size={16} weight="bold" aria-hidden />
+              </span>
             </H>
           </summary>
           <div className="ct-acc">
