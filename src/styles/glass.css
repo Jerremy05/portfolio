@@ -172,29 +172,3 @@
 :root[data-theme='dark']:not([data-glass='off']) .app .sb-panel[data-variant] {
   box-shadow: var(--glass-shadow);
 }
-
-/* A moving sheet with nested live backdrop filters forces repeated large-area
-   compositing. Keep the glass tint, border and highlight, but use solid material
-   for the sheet and its contents, in every supported theme. */
-:root:not([data-glass='off']) .app :is(.sh__panel, .sh__link, .sh__close) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root:not([data-glass='off']) .app .sh__panel {
-  background: color-mix(in srgb, var(--surface) 94%, var(--surface-2));
-}
-:root:not([data-glass='off']) .app .sh__link {
-  background: color-mix(in srgb, var(--surface) 76%, var(--surface-2));
-}
-:root:not([data-glass='off']) .app .sh__close {
-  background: var(--surface-2);
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  :root:not([data-glass='off']) .app :is(.sh__panel, .sh__link) {
-    background: var(--surface);
-  }
-}
-/* No continuous marquee work while the project dialog covers the home page. */
-html:has(dialog.sh[open]) .ab-tools__track {
-  animation-play-state: paused;
-}

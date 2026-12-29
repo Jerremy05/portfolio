@@ -85,8 +85,7 @@ const cover = (id: string, label: string, noun = 'page'): Image => ({
   alt: `${label} ${noun}`,
   width: 1800,
   height: 1125,
-  // Only site-1 through site-4 currently have resized cover assets in the repository.
-  srcSet: /^site-[1-4]$/.test(id) ? [480, 640, 960].map((w) => `/images/covers/${w}/${id}.webp ${w}w`).join(', ') + `, /images/covers/${id}.webp 1800w` : undefined,
+  srcSet: [480, 640, 960].map((w) => `/images/covers/${w}/${id}.webp ${w}w`).join(', ') + `, /images/covers/${id}.webp 1800w`,
 })
 /** Workspace screens, 1600x900, with 480 / 640 / 960 copies for the Work tile (scripts/make-image-variants.py). */
 const screen = (id: string, alt: string, width: number, height: number): Image => ({

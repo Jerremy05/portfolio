@@ -5,6 +5,7 @@ import { caseStudyPath, sampleSites } from '@/content/work'
 import { HeadMeta } from '@/app/PageMeta'
 import { chapterPath, workChapters } from '@/content/home'
 import type { WorkChapter, WorkItem } from '@/content/schema'
+import { gsap, MOTION_CONDITIONS, spring } from '@/lib/motion/gsap'
 import { chapterJsonLd, chapterTitle } from '@/lib/seo'
 import { useSheet } from './use-sheet'
 import './work-sheet.css'
@@ -34,7 +35,7 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
     onClosed: () => setShown(null),
   })
 
-  // Reset scroll when a different chapter opens; the sheet itself supplies the entrance motion.
+  // New chapter (opened, or "Next" inside the sheet): back to the top and bring the builds in.
   const bodyRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -42,6 +43,12 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
     if (!body || !shown) return
     body.scrollTop = 0
     headRef.current?.removeAttribute('data-scrolled')
+    if (window.matchMedia(MOTION_CONDITIONS.reduce).matches) return
+    const items = Array.from(body.querySelectorAll('[data-reveal]')).slice(0, 8)
+    const tween = gsap.from(items, { y: 22, autoAlpha: 0, stagger: 0.045, delay: 0.08, ...spring({ response: 0.55 }) })
+    return () => {
+      tween.revert()
+    }
   }, [shown])
 
   const onBodyScroll = () => {
@@ -152,13 +159,10 @@ function Grid({ items, lead }: { items: WorkItem[]; lead: boolean }) {
               {item.image ? (
                 <img
                   src={item.image.src}
-                  srcSet={item.image.srcSet}
-                  sizes={item.image.srcSet ? (lead && i === 0 ? '(min-width: 1244px) 680px, (min-width: 1024px) 56vw, 90vw' : '(min-width: 1024px) 320px, (min-width: 680px) 45vw, 90vw') : undefined}
                   alt={item.image.alt}
                   width={item.image.width}
                   height={item.image.height}
-                  loading={lead && i === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={lead && i === 0 ? 'auto' : 'low'}
+                  loading={i < 3 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
               ) : null}
