@@ -30,21 +30,26 @@ function ContactSheet({ nested }: { nested: boolean }) {
       <div className="ct-sheet">
       <section className="ct-plate" aria-labelledby="ct-faq-title">
         <p className="pg-mono">{c.faqEyebrow}</p>
-        <H id="ct-faq-title" className="ct-plate__title">
-          {c.faqTitle}. <span>{c.faqSub}</span>
-        </H>
-        <div className="ct-acc">
-          {allFaqs.map((q, i) => (
-            <details key={q.question} name="contact-faq" open={i === 0}>
-              <summary>
-                <span className="ct-idx">{pad2(i + 1)}</span>
-                <span>{q.question}</span>
-                <CaretDown size={14} weight="bold" aria-hidden />
-              </summary>
-              <p>{q.answer}</p>
-            </details>
-          ))}
-        </div>
+        <details className="ct-faq" open>
+          <summary className="ct-faq__summary">
+            <H id="ct-faq-title" className="ct-plate__title">
+              {c.faqTitle}. <span>{c.faqSub}</span>
+              <CaretDown size={20} weight="bold" aria-hidden />
+            </H>
+          </summary>
+          <div className="ct-acc">
+            {allFaqs.map((q, i) => (
+              <details key={q.question} open>
+                <summary>
+                  <span className="ct-idx">{pad2(i + 1)}</span>
+                  <span>{q.question}</span>
+                  <CaretDown size={14} weight="bold" aria-hidden />
+                </summary>
+                <p>{q.answer}</p>
+              </details>
+            ))}
+          </div>
+        </details>
         <div className="ct-direct">
           <EmailContact />
           <SocialLinks />
@@ -59,7 +64,7 @@ function ContactSheet({ nested }: { nested: boolean }) {
 
 /**
  * Contact, "answers, then write": the answers on a plate,
- * one open at a time (native exclusive <details>), the form on the panel beside it. The address and
+ * expanded initially with independent native disclosures. The address and
  * the socials sit under the answers for anyone who would rather write directly.
  */
 export function ContactPage({ page }: { page: PageRoute }) {

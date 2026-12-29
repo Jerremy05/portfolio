@@ -38,7 +38,39 @@
   font-weight: 300;
 }
 
-/* ---------- The answers: one open at a time (details name="contact-faq") ---------- */
+/* ---------- FAQ section and independently collapsible answers ---------- */
+
+.ct-faq { min-width: 0; }
+.ct-faq__summary {
+  display: block;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.ct-faq__summary::-webkit-details-marker { display: none; }
+.ct-faq__summary .ct-plate__title {
+  position: relative;
+  padding-right: 40px;
+}
+.ct-faq__summary .ct-plate__title > svg {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  transition: transform 180ms ease;
+}
+.ct-faq[open] > .ct-faq__summary .ct-plate__title > svg {
+  transform: translateY(-50%) rotate(180deg);
+}
+.ct-faq__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-faq__summary .ct-plate__title > svg { transition: none; }
+}
 
 .ct-acc {
   margin-top: 24px;
@@ -70,7 +102,7 @@
 }
 .ct-acc summary > svg {
   color: var(--ink-3);
-  transition: transform var(--dur-fast) var(--ease-spring);
+  transition: transform 180ms ease;
 }
 .ct-acc details[open] summary > svg {
   transform: rotate(180deg);
@@ -94,10 +126,8 @@
     transform: translateY(6px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ct-acc details[open] > p {
-    animation: ct-rise var(--dur-fast) var(--ease-spring) both;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .ct-acc summary > svg { transition: none; }
 }
 
 .ct-direct {
