@@ -96,9 +96,8 @@
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition:
-    transform var(--dur-slow) var(--ease-spring),
-    box-shadow var(--dur-slow) var(--ease-spring);
+  /* Keep the glass panel static; animate only the artwork on hover. */
+  transition: border-color 180ms ease;
 }
 /* The edge draws over the picture (a pseudo on top), so it stays crisp on any capture. */
 .wb__tile::after {
@@ -138,7 +137,7 @@
   height: 100%;
   object-fit: cover;
   object-position: top left;
-  transition: transform var(--dur-slow) var(--ease-spring);
+  transition: transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 /* White captures on Onyx are softened so they do not glare. */
 :root[data-theme='dark'] .wb__media > img {
@@ -165,14 +164,13 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-@media (hover: hover) and (pointer: fine) {
-  .wb__tile:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-float);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wb__tile:hover .wb__media > :is(img, .wa__face) {
+    transform: scale(1.02);
   }
-  .wb__tile:hover .wb__media > img {
-    transform: scale(1.04);
-  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb__tile, .wb__media > img, .wb__media > .wa__face { transition: none; }
 }
 @container (max-width: 700px) {
   .wb__grid {
@@ -248,6 +246,7 @@
   box-shadow: inset 0 1.5px 0 var(--paper-light), inset 0 -2px 6px var(--paper-bevel);
   color: var(--paper-ink);
   container-type: inline-size;
+  transition: transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 .wa__marks {
   position: relative;
@@ -345,6 +344,11 @@
   object-position: center;
   background: #fffefa;
   transform: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wb__grid--compact .wb__cell[data-area='case-studies'] .wb__tile:hover .wb__media > img {
+    transform: scale(1.01);
+  }
 }
 .wb__grid--compact .wb__cap {
   padding: var(--space-4);

@@ -1,4 +1,4 @@
-/* Geist for reading, Plex Mono for labels. Tailwind md/lg match the
+/* DM Sans throughout. Tailwind md/lg match the
    editorial split and navigation breakpoints (48rem / 64rem). */
 @theme {
   --breakpoint-md: 48rem;
