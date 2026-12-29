@@ -124,13 +124,6 @@ export function AboutSection() {
       </div>
 
       <div className="ab__below">
-        <p className="ab__note">
-          <strong>{s.note.company}</strong>, and{' '}
-          <a href={s.note.product.href} target="_blank" rel="noopener noreferrer">
-            {s.note.product.label}
-          </a>{' '}
-          {s.note.rest}
-        </p>
         <CapabilityMarquee />
       </div>
 
