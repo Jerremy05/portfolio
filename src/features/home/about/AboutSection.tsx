@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowUpRight, Pause, Play } from '@phosphor-icons/react'
+import { ArrowUpRight, Pause, Play, X } from '@phosphor-icons/react'
 import { aboutSection, capabilities, credentials, type AboutCredential } from '@/content/about'
 import { certification, externalLinks, socials } from '@/content/site'
 import { personJsonLd } from '@/lib/seo'
@@ -78,12 +78,14 @@ export function Credential({ c }: { c: AboutCredential }) {
       <div className="certificate-preview__panel">
         <header className="certificate-preview__header">
           <h2 id={`certificate-title-${c.id}`}>{c.title}</h2>
-          <button type="button" onClick={() => preview.current?.close()} aria-label="Close certificate preview">×</button>
+          <button type="button" onClick={() => preview.current?.close()} aria-label="Close certificate preview"><X size={20} weight="bold" aria-hidden /></button>
         </header>
         <div className="certificate-preview__image">
           <img src={c.image.src} alt={c.image.alt} width={c.image.width} height={c.image.height} loading="lazy" />
         </div>
-        <a className="certificate-preview__download" href={c.href} download>Download PDF <ArrowUpRight size={16} aria-hidden /></a>
+        <footer className="certificate-preview__footer">
+          <a className="certificate-preview__download" href={c.href} download>Download PDF <ArrowUpRight size={16} aria-hidden /></a>
+        </footer>
       </div>
     </dialog>
     </>
