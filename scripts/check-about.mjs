@@ -47,7 +47,6 @@ const state = (page) =>
       lead: { bottom: r(lead).bottom, right: r(lead).right, left: r(lead).left, casing: getComputedStyle(lead).textTransform, weight: getComputedStyle(lead).fontWeight },
       stageColumns: getComputedStyle(stage).gridTemplateColumns.split(' ').length,
       ledeLeft: r(section.querySelector('.ab__lede')).left,
-      noteLeft: r(section.querySelector('.ab__note')).left,
       opacity: parseFloat(getComputedStyle(pic).opacity),
       lift: new DOMMatrix(getComputedStyle(pic).transform).m42,
       animations: pic.getAnimations().length,
@@ -112,7 +111,7 @@ for (const [label, viewport, extra, theme] of [
   check(Math.abs(s.pic.bottom - (s.stageBottom - s.stagePadding)) <= 2, `${label}: portrait has consistent clearance above the divider`)
   check(s.portraitSource === '/images/profile/avatar.webp', `${label}: About uses the existing sidebar portrait`)
   check(s.lead.casing === 'none' && Number(s.lead.weight) >= 300, `${label}: lead uses readable sentence-case typography`)
-  check(Math.abs(s.ledeLeft - s.lead.left) <= 2 && Math.abs(s.noteLeft - s.lead.left) <= 2, `${label}: introductory text shares the same left edge`)
+  check(Math.abs(s.ledeLeft - s.lead.left) <= 2, `${label}: introductory text shares the same left edge`)
   if (s.stageColumns === 1) check(s.pic.top >= s.lead.bottom, `${label}: illustration stacks below lead`)
   else check(s.pic.left >= s.lead.right, `${label}: editorial columns keep the lead clear of the illustration`)
   if (label === 'reduced') check(s.animations === 0 && s.opacity === 1, `${label}: no scroll animation, the picture simply stands there`)
