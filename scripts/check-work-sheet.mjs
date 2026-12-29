@@ -5,8 +5,8 @@ import { chromium } from 'playwright'
 const BASE = process.env.BASE ?? 'http://localhost:5190'
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 try {
-  for (const [width, theme] of [[1440, 'dark'], [1280, 'light'], [390, 'dark']]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+  for (const [width, theme, motion] of [[1440, 'dark', 'no-preference'], [1280, 'light', 'reduce'], [390, 'dark', 'no-preference']]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: motion })
     await page.addInitScript((theme) => localStorage.setItem('pv2-theme', theme), theme)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -20,6 +20,8 @@ try {
     assert.equal(new URL(page.url()).pathname, '/work/case-studies')
     assert.match(await page.title(), /^Automation Projects: 9/)
     assert.equal(await page.locator('.sh__link').count(), 9)
+    assert.equal(await page.locator('.sh__link img[srcset]').count(), 4, 'existing resized covers are used without requesting missing ones')
+    assert.ok(await page.locator('.sh__panel, .sh__link, .sh__close').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).backdropFilter === 'none')), 'no expensive nested backdrop filters in the project sheet')
     assert.equal(await page.locator('.sh__next a').getAttribute('href'), '/work/funnels')
     assert.equal(await page.locator('link[rel="canonical"]').count(), 0, 'no invented canonical domain')
     assert.equal(await page.locator('meta[name="description"]').count(), 1)
@@ -43,6 +45,13 @@ try {
     await page.waitForFunction(() => document.querySelector('dialog.sh')?.open)
     await page.locator('.sh__close').click()
     await page.waitForFunction(() => location.pathname === '/' && !document.querySelector('dialog.sh')?.open)
+    await page.goto(`${BASE}/#work`)
+    await page.locator('#work .wb__tile[href="/work/funnels"]').click()
+    await page.waitForFunction(() => document.querySelector('dialog.sh')?.open)
+    assert.equal(new URL(page.url()).pathname, '/work/funnels')
+    assert.equal(await page.locator('.sh__panel').evaluate(node => getComputedStyle(node).backdropFilter), 'none')
+    await page.locator('.sh__close').click()
+    await page.waitForFunction(() => !document.querySelector('dialog.sh')?.open)
     await page.goto(`${BASE}/work/apps`)
     await page.waitForFunction(() => location.pathname === '/')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

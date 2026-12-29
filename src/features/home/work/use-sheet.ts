@@ -41,8 +41,8 @@ export function useSheet({ open, onRequestClose, onClosed }: { open: boolean; on
       }
       // Focus the panel itself, not the first button, so no focus ring flashes on Close.
       panel.focus({ preventScroll: true })
-      gsap.to(scrim, { opacity: 1, duration: 0.3, ease: 'power1.out' })
-      gsap.to(panel, reduce ? { autoAlpha: 1, duration: 0.2 } : { y: 0, ...spring({ response: 0.42 }) })
+      gsap.to(scrim, { opacity: 1, duration: 0.2, ease: 'power1.out' })
+      gsap.to(panel, reduce ? { autoAlpha: 1, duration: 0.2 } : { y: 0, force3D: true, ...spring({ response: 0.28 }) })
       return
     }
 
@@ -52,8 +52,8 @@ export function useSheet({ open, onRequestClose, onClosed }: { open: boolean; on
       setScrollLock(false)
       callbacks.current.onClosed()
     }
-    gsap.to(scrim, { opacity: 0, duration: 0.28, ease: 'power1.in' })
-    gsap.to(panel, reduce ? { autoAlpha: 0, duration: 0.18, onComplete: finish } : { y: panel.offsetHeight + 40, ...spring({ response: 0.34 }), onComplete: finish })
+    gsap.to(scrim, { opacity: 0, duration: 0.2, ease: 'power1.in' })
+    gsap.to(panel, reduce ? { autoAlpha: 0, duration: 0.18, onComplete: finish } : { y: panel.offsetHeight + 40, force3D: true, ...spring({ response: 0.26 }), onComplete: finish })
   }, [open])
 
   // Unmounting with the sheet up (leaving Home) must not leave the page frozen.

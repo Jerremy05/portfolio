@@ -44,8 +44,8 @@
   background: var(--surface);
   box-shadow: var(--shadow-float);
   outline: none;
-  will-change: transform;
 }
+.sh[open] .sh__panel { will-change: transform; }
 
 /* ---------- Grab bar + header (the drag handle) ---------- */
 
