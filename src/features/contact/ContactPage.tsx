@@ -30,7 +30,7 @@ function ContactSheet({ nested }: { nested: boolean }) {
       <div className="ct-sheet">
       <section className="ct-plate" aria-labelledby="ct-faq-title">
         <p className="pg-mono">{c.faqEyebrow}</p>
-        <details className="ct-faq" open>
+        <details className="ct-faq">
           <summary className="ct-faq__summary">
             <H id="ct-faq-title" className="ct-plate__title">
               {c.faqTitle}. <span>{c.faqSub}</span>
@@ -39,7 +39,7 @@ function ContactSheet({ nested }: { nested: boolean }) {
           </summary>
           <div className="ct-acc">
             {allFaqs.map((q, i) => (
-              <details key={q.question} open>
+              <details key={q.question}>
                 <summary>
                   <span className="ct-idx">{pad2(i + 1)}</span>
                   <span>{q.question}</span>
@@ -64,7 +64,7 @@ function ContactSheet({ nested }: { nested: boolean }) {
 
 /**
  * Contact, "answers, then write": the answers on a plate,
- * expanded initially with independent native disclosures. The address and
+ * collapsed initially with independent native disclosures. The address and
  * the socials sit under the answers for anyone who would rather write directly.
  */
 export function ContactPage({ page }: { page: PageRoute }) {
