@@ -173,17 +173,30 @@
   box-shadow: var(--glass-shadow);
 }
 
-/* Project dialogs: keep a single lightweight glass surface around the project listing. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:not([data-glass='off']) .app .sh__panel {
-    -webkit-backdrop-filter: blur(6px) saturate(105%);
-    backdrop-filter: blur(6px) saturate(105%);
-  }
+/* Opaque frosted finish: static material, no live background sampling.
+   Keep other glass surfaces and the glass-off preference unchanged. */
+:root:not([data-glass='off']) .app :is(.sh__panel, .certificate-preview),
+:root:not([data-glass='off']) .app .ab__certificates .ab__cred {
+  background: var(--surface);
+  background-image: linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--surface) 88%, var(--surface-2)));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+:root:not([data-glass='off']) .app :is(.sh__close, .certificate-preview__header button) {
+  background: var(--surface-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root:not([data-glass='off']) .app :is(.sh__close, .certificate-preview__header button):hover {
+  background: var(--surface-3);
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  :root:not([data-glass='off']) .app .sh__panel {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  :root:not([data-glass='off']) .app :is(.sh__panel, .certificate-preview),
+  :root:not([data-glass='off']) .app .ab__certificates .ab__cred {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    box-shadow: none;
   }
 }
 /* Keep the background still behind the glass while either project dialog is open. */
