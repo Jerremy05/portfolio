@@ -27,7 +27,7 @@ export const ghlProjects: GhlProject[] = [
   {
     id: 'jtonecraft',
     name: 'JToneCraft',
-    video: { url: 'https://youtu.be/wkmuC0RGMx8', poster: { src: '/images/ghl/jtonecraft-pipeline.webp', alt: "JToneCraft demo pipeline with assigned opportunities and an enrolled Won card", width: 1919, height: 949 } },
+    video: { url: 'https://youtu.be/wkmuC0RGMx8', poster: { src: '/images/ghl/jtonecraft-walkthrough-thumbnail.webp', alt: 'JToneCraft automation walkthrough showing the five published workflows and presenter', width: 1882, height: 1031 } },
     subtitle: 'Student enrollment & lesson booking',
     summary: 'Connects student inquiries, instructor follow-ups, lesson bookings and enrollment in one CRM.',
     industry: 'Guitar lessons · Appointment-based business',
