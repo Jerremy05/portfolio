@@ -1,4 +1,5 @@
 import { visibility } from './visibility'
+import { ghlProjects } from './ghl-projects'
 import type { AiGroup, AppBuild, Demo, Image, LinkRef, WorkItem } from './schema'
 
 export const workPage = {
@@ -216,7 +217,7 @@ export const templateWorkCount =
   buildsIn(experiments)
 
 /** Count only projects in published chapters. Template data above stays available for later. */
-export const workCount = sampleSites.length + funnelProjects.length + (visibility.apps ? apps.length : 0)
+export const workCount = sampleSites.length + ghlProjects.length + (visibility.apps ? apps.length : 0)
 
 /** Internal portfolio URL for an automation case study. */
 export const caseStudyPath = (id: string) => `/work/case-studies/${id}`

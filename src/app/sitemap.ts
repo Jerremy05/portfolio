@@ -1,11 +1,12 @@
 import { chapterPath, workChapters } from '@/content/home'
 import { caseStudyPath, sampleSites } from '@/content/work'
 import { site } from '@/content/site'
+import { ghlProjectPath, ghlProjects } from '@/content/ghl-projects'
 import { pages } from './routes'
 
 /** Every indexable path: each built page (drafts are placeholders) plus each Work chapter. Read at build by vite.config.ts. */
 export function sitemapPaths(): string[] {
-  return [...pages.filter((page) => !page.draft && !page.hidden).map((page) => page.path), ...workChapters.map((chapter) => chapterPath(chapter.id)), ...sampleSites.map((study) => caseStudyPath(study.id))]
+  return [...pages.filter((page) => !page.draft && !page.hidden).map((page) => page.path), ...workChapters.map((chapter) => chapterPath(chapter.id)), ...sampleSites.map((study) => caseStudyPath(study.id)), ...ghlProjects.map((project) => ghlProjectPath(project.id))]
 }
 
 /**
@@ -29,6 +30,7 @@ export function llmsTxt(): string {
     '## Case studies',
     '',
     ...sampleSites.map((study) => link(study.label, caseStudyPath(study.id), study.summary)),
+    ...ghlProjects.map((project) => link(project.name, ghlProjectPath(project.id), project.summary)),
     '',
     '## Work',
     '',

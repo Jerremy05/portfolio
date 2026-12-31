@@ -338,3 +338,7 @@
   max-width: 1200px;
   margin-inline: auto;
 }
+
+.wb__grid--compact > .wb__cell:only-child .wb__media > img {
+  object-position: center 25%;
+}
