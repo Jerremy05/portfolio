@@ -1,4 +1,4 @@
-import { workflowIllustrations, workflowScreenshotDimensions } from './workflow-illustrations'
+import { workflowScreenshotDimensions } from './workflow-illustrations'
 import { visibility } from './visibility'
 import type { Demo, Image, ToolMark, WorkChapter, WorkItem } from './schema'
 import { site } from './site'
@@ -145,9 +145,6 @@ export const screenItems: WorkItem[] = screens.map((s) => ({
   summary: s.summary,
   image: screen(s.id, `${s.name}, a workspace screen`, 1600, 900),
 }))
-const bookingFlow = workflowIllustrations['site-1']
-
-
 /**
  * The Work chapters, in bento order. Add, remove or reorder a chapter here; the bento, the sheets and
  * the sitemap follow (the bento's grid areas in work.css are keyed by chapter id). A chapter with a
@@ -210,7 +207,6 @@ export const workChapters: WorkChapter[] = [
   {
     id: 'case-studies',
     title: 'Automation Portfolio',
-    tile: bookingFlow ? { ...bookingFlow, alt: bookingFlow.summary } : undefined,
     line: 'Practical AI agents, workflows and GoHighLevel systems.',
     count: sampleSites.length + ghlWorkItems.length,
     unit: 'projects',

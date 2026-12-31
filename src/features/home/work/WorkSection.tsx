@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { chapterPath, workChapters, workSection } from '@/content/home'
 import { chapterPicture } from './chapter-picture'
 import { ChapterFace } from './ChapterFace'
+import { PortfolioCover, portfolioToolsDescription } from './PortfolioCover'
 import './work.css'
 
 /** Tiles are lazy, so Chrome reads their real width (`auto`); the fallback is the largest tile's share
@@ -27,11 +28,12 @@ export function WorkSection() {
         {workChapters.map((chapter) => {
         {/* {workChapters.filter((chapter) => chapter.id === 'case-studies').map((chapter) => { */}
           const pic = chapterPicture(chapter)
+          const portfolio = chapter.id === 'case-studies'
           return (
             <li key={chapter.id} className="wb__cell" data-area={chapter.id}>
-              <Link to={chapterPath(chapter.id)} state={{ sheet: true }} preventScrollReset className="wb__tile" data-kind={pic ? 'pic' : 'marks'}>
-                <span className="wb__media" aria-hidden>
-                  {pic ? (
+              <Link to={chapterPath(chapter.id)} state={{ sheet: true }} preventScrollReset className="wb__tile" data-kind={portfolio ? 'portfolio' : pic ? 'pic' : 'marks'} aria-description={portfolio ? portfolioToolsDescription : undefined}>
+                <span className={`wb__media${portfolio ? ' wb__media--portfolio' : ''}`} aria-hidden>
+                  {portfolio ? <PortfolioCover /> : pic ? (
                     <img
                       src={pic.src}
                       srcSet={pic.srcSet}
