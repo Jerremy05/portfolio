@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ArrowLeft, ArrowUpRight, PlayCircle } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowUpRight, MagnifyingGlassPlus, PlayCircle, X } from '@phosphor-icons/react'
 import { HeadMeta } from '@/app/PageMeta'
 import { RouteStage } from '@/app/RouteStage'
 import { findGhlProject, ghlProjectPath, type GhlProject } from '@/content/ghl-projects'
 import { site } from '@/content/site'
+import { setScrollLock } from '@/lib/motion/smooth-scroll'
 import './ghl-case-study.css'
 
 /** Allow only known HTTPS video providers; load the frame only after a visitor clicks play. */
@@ -99,6 +100,87 @@ function FunnelPreview({ project }: { project: GhlProject }) {
   )
 }
 
+type Screenshot = GhlProject['screenshots'][number]
+type ScreenshotZoom = 'fit' | 100 | 150 | 200
+
+function ScreenshotGallery({ project }: { project: GhlProject }) {
+  const [selected, setSelected] = useState<Screenshot | null>(null)
+  const [zoom, setZoom] = useState<ScreenshotZoom>('fit')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const locked = useRef(false)
+
+  useEffect(() => {
+    if (selected) stage.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [selected])
+
+  useEffect(() => () => {
+    if (locked.current) {
+      setScrollLock(false)
+      locked.current = false
+    }
+  }, [])
+
+  function open(shot: Screenshot) {
+    if (!shot.image || !dialog.current || dialog.current.open) return
+    setSelected(shot)
+    setZoom('fit')
+    dialog.current.showModal()
+    setScrollLock(true)
+    locked.current = true
+  }
+
+  function onClose() {
+    if (locked.current) {
+      setScrollLock(false)
+      locked.current = false
+    }
+    setSelected(null)
+  }
+
+  const image = selected?.image
+  return (
+    <section className="ghl-study__section">
+      <h2>System screenshots</h2>
+      <div className="ghl-study__screens">
+        {project.screenshots.map(shot => (
+          <figure key={shot.label}>
+            {shot.image ? (
+              <button type="button" className="ghl-study__screen-button" onClick={() => open(shot)} aria-label={`Enlarge ${shot.label}`} aria-haspopup="dialog">
+                <img src={shot.image.src} alt={shot.image.alt} width={shot.image.width} height={shot.image.height} loading="lazy" decoding="async" />
+                <span className="ghl-study__screen-zoom" aria-hidden="true"><MagnifyingGlassPlus size={20} weight="bold" /></span>
+              </button>
+            ) : <div className="ghl-study__pending">Screenshot coming soon</div>}
+            <figcaption><h3>{shot.label}</h3><p>{shot.description}</p></figcaption>
+          </figure>
+        ))}
+      </div>
+      <dialog ref={dialog} className="ghl-screen-viewer" aria-labelledby="ghl-screen-viewer-title" data-lenis-prevent onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+        <header className="ghl-screen-viewer__toolbar">
+          <h2 id="ghl-screen-viewer-title">{selected?.label ?? 'Screenshot preview'}</h2>
+          <div className="ghl-screen-viewer__controls" role="group" aria-label="Screenshot zoom">
+            {(['fit', 100, 150, 200] as const).map(value => (
+              <button type="button" key={value} onClick={() => setZoom(value)} aria-pressed={zoom === value}>
+                {value === 'fit' ? 'Fit width' : `${value}%`}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="ghl-screen-viewer__close" aria-label="Close screenshot" onClick={() => dialog.current?.close()}>
+            <X size={20} weight="bold" aria-hidden />
+          </button>
+        </header>
+        <div ref={stage} className="ghl-screen-viewer__stage" data-fit={zoom === 'fit'} data-lenis-prevent tabIndex={0} role="region" aria-label="Scrollable screenshot">
+          {image ? (
+            <div className="ghl-screen-viewer__canvas">
+              <img src={image.src} alt={image.alt} width={image.width} height={image.height} style={{ width: zoom === 'fit' ? '100%' : image.width * zoom / 100 }} draggable={false} />
+            </div>
+          ) : null}
+        </div>
+      </dialog>
+    </section>
+  )
+}
+
 export function GhlCaseStudyPage() {
   const { project: id } = useParams()
   const location = useLocation()
@@ -149,17 +231,7 @@ export function GhlCaseStudyPage() {
             <p>{project.workflowRationale}</p>
           </div>
         </section>
-        <section className="ghl-study__section">
-          <h2>System screenshots</h2>
-          <div className="ghl-study__screens">
-            {project.screenshots.map((shot) => (
-              <figure key={shot.label}>
-                {shot.image ? <a href={shot.image.src} target="_blank" rel="noopener noreferrer"><img src={shot.image.src} alt={shot.image.alt} width={shot.image.width} height={shot.image.height} loading="lazy" decoding="async" /></a> : <div className="ghl-study__pending">Screenshot coming soon</div>}
-                <figcaption><h3>{shot.label}</h3><p>{shot.description}</p></figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+        <ScreenshotGallery key={project.id} project={project} />
         <section className="ghl-study__split" aria-label="Benefits and limitations">
           <div><h2>Business benefits</h2><ul>{project.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul></div>
           <div><h2>Demo limitations</h2><ul>{project.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul></div>
