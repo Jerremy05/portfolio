@@ -52,6 +52,9 @@
 .ghl-study__flow li { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); font-size: 13px; font-weight: 550; text-align: center; padding: 8px; }
 .ghl-study__flow li:not(:last-child)::after { content: '→'; position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); color: var(--accent-ink); }
 .ghl-study__workflows > div { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 16px; padding: 15px 0; border-top: 1px solid var(--line); }
+.ghl-study__workflow-number { display: block; margin-bottom: 4px; font-size: var(--type-label); font-weight: 500; color: var(--ink-3); }
+.ghl-study__rationale { border-top: 1px solid var(--line); padding-top: var(--space-6); margin-top: var(--space-2); }
+.ghl-study__rationale p { max-width: 75ch; margin: 8px 0 0; }
 .ghl-study__screens { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
 .ghl-study__screens figure { margin: 0; min-width: 0; }
 .ghl-study__screens figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-md); }

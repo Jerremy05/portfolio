@@ -12,6 +12,7 @@ export type GhlProject = {
   problem: string
   solution: string
   workflows: { name: string; description: string }[]
+  workflowRationale: string
   benefits: string[]
   limitations: string[]
   video?: { url: string; duration?: string }
@@ -40,6 +41,7 @@ export const ghlProjects: GhlProject[] = [
       { name: 'Lesson booking management', description: 'Matches confirmed bookings to existing inquiries, updates the Lesson Booked status, and stops follow-up emails. Unmatched bookings are flagged for review.' },
       { name: 'Student email follow-up', description: 'Sends up to three follow-up emails, checking eligibility before each one.' },
     ],
+    workflowRationale: 'Each workflow handles a different event, such as a new inquiry, an instructor call result, or a later booking. Separating them makes it easier to test, find problems, and update one part without changing the whole system. For example, a student who books later can trigger booking management without starting the original inquiry process again.',
     benefits: ['Less manual follow-up for instructors', 'A clearer record of each inquiry and booking', 'Fewer unnecessary emails once a lesson is booked'],
     limitations: ['Demo business, not a live client deployment; business benefits are expected, not measured.', 'Payment is verified manually by the instructor before marking the opportunity Won.'],
     screenshots: [
@@ -61,12 +63,13 @@ export const ghlProjects: GhlProject[] = [
     problem: 'After delivery, customer feedback can be difficult to collect consistently, and complaints may be missed or left unresolved.',
     solution: 'WooCommerce delivery updates synchronize with GoHighLevel. The system checks consent and duplicate events, prepares feedback calls, organizes customer feedback and routes complaints to the business owner.',
     workflows: [
-      { name: 'Order integration (RG0)', description: 'Validates completed order events and updates or creates the contact, including order details and the current call consent.' },
-      { name: 'Delivery processing (RG1)', description: 'Checks order ID, duplicate events, phone availability and calling permissions before preparing a Voice AI call task.' },
-      { name: 'Review follow-up (RG2)', description: 'Handles Google review follow-ups separately from discount approval.' },
+      { name: 'Order integration', description: 'Validates completed order events and updates or creates the contact, including order details and the current call consent.' },
+      { name: 'Delivery processing', description: 'Checks order ID, duplicate events, phone availability and calling permissions before preparing a Voice AI call task.' },
+      { name: 'Review follow-up', description: 'Handles Google review follow-ups separately from discount approval.' },
       { name: 'Feedback & escalation', description: 'Records feedback from Voice AI, flags complaints and creates a task for owner review.' },
-      { name: 'Discount confirmation (RG4)', description: 'Records owner-approved compensation for the specific order and updates its status after delivery is confirmed.' },
+      { name: 'Discount confirmation', description: 'Records owner-approved compensation for the specific order and updates its status after delivery is confirmed.' },
     ],
+    workflowRationale: 'Order updates, delivery processing, review follow-ups, customer feedback, and discount confirmation happen at different times and have different triggers. Separating them makes each process easier to test, troubleshoot, and update. For example, a complaint can be sent for owner review while the discount workflow waits for approval of that specific order, without restarting the entire delivery process.',
     benefits: ['A consistent way to collect post-delivery feedback', 'Complaints routed to a person for review', 'Order-specific tracking of approved compensation'],
     limitations: ['Demo setup; no verified client results or measured performance gains.', 'The business owner decides whether to offer compensation, and discount delivery is confirmed manually.', 'The call and discount-delivery steps shown in the demo are simulations.'],
     screenshots: [

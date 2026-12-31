@@ -83,9 +83,16 @@ export function GhlCaseStudyPage() {
             {project.flow.map((step) => <li key={step}>{step}</li>)}
           </ol>
           <div className="ghl-study__workflows">
-            {project.workflows.map((workflow) => (
-              <div key={workflow.name}><h3>{workflow.name}</h3><p>{workflow.description}</p></div>
+            {project.workflows.map((workflow, index) => (
+              <div key={workflow.name}>
+                <h3><span className="ghl-study__workflow-number">Workflow {index + 1}</span>{workflow.name}</h3>
+                <p>{workflow.description}</p>
+              </div>
             ))}
+          </div>
+          <div className="ghl-study__rationale">
+            <h3>Why separate the workflows?</h3>
+            <p>{project.workflowRationale}</p>
           </div>
         </section>
         <section className="ghl-study__section">
