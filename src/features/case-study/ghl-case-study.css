@@ -118,3 +118,51 @@
   .ghl-screen-viewer__close { grid-column: 2; grid-row: 1; }
   .ghl-screen-viewer__canvas { padding: 6px; }
 }
+
+/* Compact, native disclosure rows; no transitions or extra glass layers. */
+.ghl-study__screen-groups { border-top: 1px solid var(--line); }
+.ghl-study__screen-group { border-bottom: 1px solid var(--line); }
+.ghl-study__screen-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 4px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink);
+}
+.ghl-study__screen-summary::-webkit-details-marker { display: none; }
+.ghl-study__screen-summary::marker { content: ''; }
+.ghl-study__screen-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ghl-study__screen-group-name { font-weight: 600; font-size: 16px; line-height: 1.4; }
+.ghl-study__screen-count { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.ghl-study__screen-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 82px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface-2);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ghl-study__screen-summary:hover .ghl-study__screen-toggle { border-color: var(--accent); background: var(--surface-3); }
+.ghl-study__screen-chevron { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -4px; }
+.ghl-study__screen-group[open] .ghl-study__screen-chevron { transform: rotate(225deg); margin-top: 4px; }
+.ghl-study__screen-hide, .ghl-study__screen-group[open] .ghl-study__screen-show { display: none; }
+.ghl-study__screen-group[open] .ghl-study__screen-hide { display: inline; }
+.ghl-study__screen-group .ghl-study__screens { padding: 8px 0 20px; }
+.ghl-study__screen-group .ghl-study__screen-button { background: var(--surface-2); border-radius: var(--radius-md); }
+.ghl-study__screen-group .ghl-study__screens figure img { max-height: 280px; object-fit: contain; }
+@media (max-width: 480px) {
+  .ghl-study__screen-summary { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+  .ghl-study__screen-count { grid-column: 1; grid-row: 2; }
+  .ghl-study__screen-toggle { grid-column: 2; grid-row: 1 / 3; }
+}

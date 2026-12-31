@@ -103,6 +103,39 @@ function FunnelPreview({ project }: { project: GhlProject }) {
 type Screenshot = GhlProject['screenshots'][number]
 type ScreenshotZoom = 'fit' | 100 | 150 | 200
 
+/** Keep screenshot grids unmounted until their native disclosure is opened. */
+function ScreenshotGroup({ title, shots, onOpen }: { title: string; shots: Screenshot[]; onOpen: (shot: Screenshot) => void }) {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <details className="ghl-study__screen-group" onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary className="ghl-study__screen-summary">
+        <span className="ghl-study__screen-group-name">{title}</span>
+        <span className="ghl-study__screen-count">{shots.length} {shots.length === 1 ? 'image' : 'images'}</span>
+        <span className="ghl-study__screen-toggle" aria-hidden="true">
+          <span className="ghl-study__screen-show">Show</span>
+          <span className="ghl-study__screen-hide">Hide</span>
+          <span className="ghl-study__screen-chevron" />
+        </span>
+      </summary>
+      {expanded ? (
+        <div className="ghl-study__screens">
+          {shots.map(shot => (
+            <figure key={shot.label}>
+              {shot.image ? (
+                <button type="button" className="ghl-study__screen-button" onClick={() => onOpen(shot)} aria-label={`Enlarge ${shot.label}`} aria-haspopup="dialog">
+                  <img src={shot.image.src} alt={shot.image.alt} width={shot.image.width} height={shot.image.height} loading="lazy" decoding="async" />
+                  <span className="ghl-study__screen-zoom" aria-hidden="true"><MagnifyingGlassPlus size={20} weight="bold" /></span>
+                </button>
+              ) : <div className="ghl-study__pending">Screenshot coming soon</div>}
+              <figcaption><h3>{shot.label}</h3><p>{shot.description}</p></figcaption>
+            </figure>
+            ))}
+        </div>
+      ) : null}
+    </details>
+  )
+}
+
 function ScreenshotGallery({ project }: { project: GhlProject }) {
   const [selected, setSelected] = useState<Screenshot | null>(null)
   const [zoom, setZoom] = useState<ScreenshotZoom>('fit')
@@ -142,17 +175,9 @@ function ScreenshotGallery({ project }: { project: GhlProject }) {
   return (
     <section className="ghl-study__section">
       <h2>System screenshots</h2>
-      <div className="ghl-study__screens">
-        {project.screenshots.map(shot => (
-          <figure key={shot.label}>
-            {shot.image ? (
-              <button type="button" className="ghl-study__screen-button" onClick={() => open(shot)} aria-label={`Enlarge ${shot.label}`} aria-haspopup="dialog">
-                <img src={shot.image.src} alt={shot.image.alt} width={shot.image.width} height={shot.image.height} loading="lazy" decoding="async" />
-                <span className="ghl-study__screen-zoom" aria-hidden="true"><MagnifyingGlassPlus size={20} weight="bold" /></span>
-              </button>
-            ) : <div className="ghl-study__pending">Screenshot coming soon</div>}
-            <figcaption><h3>{shot.label}</h3><p>{shot.description}</p></figcaption>
-          </figure>
+      <div className="ghl-study__screen-groups">
+        {Array.from(new Set(project.screenshots.map(shot => shot.group))).map(group => (
+          <ScreenshotGroup key={group} title={group} shots={project.screenshots.filter(shot => shot.group === group)} onOpen={open} />
         ))}
       </div>
       <dialog ref={dialog} className="ghl-screen-viewer" aria-labelledby="ghl-screen-viewer-title" data-lenis-prevent onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
