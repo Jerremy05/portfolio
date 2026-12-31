@@ -27,6 +27,7 @@ export const ghlProjects: GhlProject[] = [
   {
     id: 'jtonecraft',
     name: 'JToneCraft',
+    video: { url: 'https://youtu.be/wkmuC0RGMx8' },
     subtitle: 'Student enrollment & lesson booking',
     summary: 'Connects student inquiries, instructor follow-ups, lesson bookings and enrollment in one CRM.',
     industry: 'Guitar lessons · Appointment-based business',
@@ -59,6 +60,7 @@ export const ghlProjects: GhlProject[] = [
   {
     id: 'reviewguard',
     name: 'ReviewGuard',
+    video: { url: 'https://youtu.be/k_plqg79lNg' },
     subtitle: 'Post-delivery feedback & complaint management',
     summary: 'Connects WooCommerce order updates with consent-aware customer feedback, Voice AI and complaint follow-up.',
     industry: 'Food delivery · E-commerce',
