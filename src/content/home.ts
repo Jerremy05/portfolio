@@ -4,12 +4,12 @@ import type { Demo, Image, ToolMark, WorkChapter, WorkItem } from './schema'
 import { site } from './site'
 import { method } from './method'
 import { tools } from './tools'
+import { ghlWorkItems } from './ghl-projects'
 import {
   apps,
   // bookingPages,
   // caseStudies, // Restore with the matching template chapter.
   experiments,
-  funnelProjects,
   // featuredProject, // Restore with the matching template chapter.
   // funnelPages,
   // processDoc, // Restore with the matching template chapter.
@@ -206,34 +206,20 @@ export const workChapters: WorkChapter[] = [
   //   marks: [tools.toolF, tools.toolG, tools.toolH],
   //   items: screenItems,
   // },
-    {
-      id: 'case-studies',
-      title: 'Automation Projects',
-      tile: bookingFlow ? { ...bookingFlow, alt: bookingFlow.summary } : undefined,
-      line: 'AI agents and workflows built to solve practical business needs.',
-      count: sampleSites.length,
-      unit: 'projects',
-      description: 'Explore demos for customer support, appointment booking, lead follow-up, and repetitive business tasks.',
-      marks: [tools.toolI, tools.toolJ, tools.toolK],
-      items: [
-        ...sampleSites.map(demoItem('Automation projects')),
-        // ...funnelPages.map(demoItem('Funnel pages')),
-        // ...bookingPages.map(demoItem('Booking pages')),
-      ],
-    },
+
   {
-    id: 'funnels',
-    title: 'Funnels & Automation',
-    line: 'HighLevel funnels and the workflows behind them.',
-    count: funnelProjects.length,
-    unit: funnelProjects.length === 1 ? 'project' : 'projects',
-    description: 'HighLevel funnels and connected automations for lead capture, follow-up, and appointment booking.',
-    marks: [tools.toolL],
-    items: funnelProjects,
-    emptyState: {
-      title: 'HighLevel project coming soon',
-      description: 'A closer look at the funnel and its connected automation will be shared here.',
-    },
+    id: 'case-studies',
+    title: 'Automation Portfolio',
+    tile: bookingFlow ? { ...bookingFlow, alt: bookingFlow.summary } : undefined,
+    line: 'Practical AI agents, workflows and GoHighLevel systems.',
+    count: sampleSites.length + ghlWorkItems.length,
+    unit: 'projects',
+    description: 'Explore AI agents, workflow automation and GoHighLevel systems for real business needs.',
+    marks: [tools.toolI, tools.toolJ, tools.toolL],
+    items: [
+      ...ghlWorkItems,
+      ...sampleSites.map((demo) => demoItem(['site-1', 'site-3', 'site-9'].includes(demo.id) ? 'AI Agents' : 'Workflow Automation')(demo)),
+    ],
   },
   //   {
   //   id: 'websites',

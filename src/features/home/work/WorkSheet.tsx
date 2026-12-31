@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, ArrowUpRight, X } from '@phosphor-icons/react'
 import { caseStudyPath, sampleSites } from '@/content/work'
+import { findGhlProject } from '@/content/ghl-projects'
 import { HeadMeta } from '@/app/PageMeta'
 import { chapterPath, workChapters } from '@/content/home'
 import type { WorkChapter, WorkItem } from '@/content/schema'
@@ -34,7 +35,7 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
     onClosed: () => setShown(null),
   })
 
-  // New chapter (opened, or "Next" inside the sheet): back to the top without a reveal tween.
+  // Reset scroll on chapter change; no per-card reveal animation inside the sheet.
   const bodyRef = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -103,7 +104,7 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
                   <h3 id="sh-empty-title">{shown.emptyState.title}</h3>
                   <p className="sh__sum">{shown.emptyState.description}</p>
                 </section>
-              ) : shown.lead ? <Single chapter={shown} /> : shown.items.some((item) => item.image) ? <Showcase items={shown.items} /> : <Groups items={shown.items} />}
+              ) : shown.id === 'case-studies' ? <ProjectGallery items={shown.items} /> : shown.lead ? <Single chapter={shown} /> : shown.items.some((item) => item.image) ? <Showcase items={shown.items} /> : <Groups items={shown.items} />}
 
               {next && next !== shown ? (
                 <nav className="sh__next" aria-label="More work" data-reveal>
@@ -119,6 +120,38 @@ export function WorkSheet({ chapter }: { chapter: WorkChapter | null }) {
         ) : null}
       </div>
     </dialog>
+  )
+}
+
+const PROJECT_FILTERS = [
+  { id: 'all', label: 'All projects' },
+  { id: 'ai', label: 'AI Agents' },
+  { id: 'workflow', label: 'Workflow Automation' },
+  { id: 'ghl', label: 'GoHighLevel' },
+] as const
+
+function ProjectGallery({ items }: { items: WorkItem[] }) {
+  const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const selected = PROJECT_FILTERS.find((filter) => filter.id === params.get('category')) ?? PROJECT_FILTERS[0]
+  const filtered = selected.id === 'all' ? items : items.filter((item) => item.group === selected.label)
+  return (
+    <section aria-label="Project gallery" className="sh__portfolio">
+      <div className="sh__filters" role="group" aria-label="Filter projects">
+        {PROJECT_FILTERS.map((filter) => (
+          <button
+            key={filter.id}
+            type="button"
+            aria-pressed={selected.id === filter.id}
+            onClick={() => setParams(filter.id === 'all' ? {} : { category: filter.id }, { replace: true, state: location.state, preventScrollReset: true })}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+      <p className="sh__filter-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'project' : 'projects'}</p>
+      <Grid items={filtered} lead={false} />
+    </section>
   )
 }
 
@@ -149,6 +182,7 @@ function Grid({ items, lead }: { items: WorkItem[]; lead: boolean }) {
         <li key={item.id} className={lead && i === 0 ? 'sh__item sh__item--lead' : 'sh__item'} data-reveal>
           <ItemLink item={item}>
             <span className={item.href ? 'sh__shot' : 'sh__shot sh__shot--contain'}>
+              {!item.image && findGhlProject(item.id) ? <GhlCover id={item.id} /> : null}
               {item.image ? (
                 <img
                   src={item.image.src}
@@ -170,11 +204,32 @@ function Grid({ items, lead }: { items: WorkItem[]; lead: boolean }) {
                 {item.href ? <ArrowUpRight size={16} weight="bold" aria-hidden /> : null}
               </h3>
               <span className="sh__sum">{item.summary}</span>
+              {findGhlProject(item.id) ? (
+                <>
+                  <span className="sh__stack">{item.stack}</span>
+                  <span className="sh__project-link">View case study{findGhlProject(item.id)?.duration ? ` · ${findGhlProject(item.id)?.duration} demo` : ''} <ArrowRight size={15} aria-hidden /></span>
+                </>
+              ) : null}
             </div>
           </ItemLink>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Honest, lightweight preview for GHL projects until actual captures are supplied. */
+function GhlCover({ id }: { id: string }) {
+  const project = findGhlProject(id)
+  if (!project) return null
+  return (
+    <span className="sh__ghl-cover">
+      <span className="sh__ghl-label">GoHighLevel · Demo project</span>
+      <strong>{project.name}</strong>
+      <span className="sh__ghl-flow">
+        {project.flow.map((step) => <span key={step}>{step}</span>)}
+      </span>
+    </span>
   )
 }
 
@@ -237,6 +292,8 @@ function Single({ chapter }: { chapter: WorkChapter }) {
 
 /** Case studies stay in the portfolio; standalone demos open separately. */
 function ItemLink({ item, children }: { item: WorkItem; children: ReactNode }) {
+  const location = useLocation()
+  if (findGhlProject(item.id) && item.href) return <Link className="sh__link" to={item.href} state={{ from: location.pathname + location.search }}>{children}</Link>
   const study = sampleSites.find((study) => study.href === item.href)
   if (study) return <Link className="sh__link" to={caseStudyPath(study.id)}>{children}</Link>
   if (!item.href) return <div className="sh__link">{children}</div>

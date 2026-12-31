@@ -1,0 +1,114 @@
+import { useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import { ArrowLeft, ArrowUpRight, PlayCircle } from '@phosphor-icons/react'
+import { HeadMeta } from '@/app/PageMeta'
+import { RouteStage } from '@/app/RouteStage'
+import { findGhlProject, ghlProjectPath, type GhlProject } from '@/content/ghl-projects'
+import { site } from '@/content/site'
+import './ghl-case-study.css'
+
+/** Only accept a Loom share/embed URL; no external frame until a visitor explicitly plays it. */
+function loomEmbed(url: string) {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'https:' || !['loom.com', 'www.loom.com'].includes(parsed.hostname)) return null
+    const match = /^\/(?:share|embed)\/([a-zA-Z0-9]+)\/?$/.exec(parsed.pathname)
+    return match ? `https://www.loom.com/embed/${match[1]}` : null
+  } catch {
+    return null
+  }
+}
+
+function DemoVideo({ project }: { project: GhlProject }) {
+  const [playing, setPlaying] = useState(false)
+  const embed = project.video ? loomEmbed(project.video.url) : null
+  return (
+    <section className="ghl-study__video-section" aria-label="Video demonstration">
+      <div className="ghl-study__video">
+        {embed && playing ? (
+          <iframe src={embed} title={`${project.name} Loom walkthrough`} allow="fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        ) : embed ? (
+          <button type="button" onClick={() => setPlaying(true)} className="ghl-study__play">
+            <PlayCircle size={48} weight="light" aria-hidden />
+            <strong>Watch the walkthrough</strong>
+            <span>Loom · {project.video?.duration ?? project.duration ?? 'Video demonstration'}</span>
+          </button>
+        ) : (
+          <div className="ghl-study__video-pending">
+            <PlayCircle size={40} weight="light" aria-hidden />
+            <strong>Video demonstration</strong>
+            <span>{project.duration ? `${project.duration} walkthrough · ` : ''}Video link coming soon</span>
+          </div>
+        )}
+      </div>
+      {embed && project.video ? <a className="ghl-study__external" href={project.video.url} target="_blank" rel="noopener noreferrer">Watch on Loom <ArrowUpRight size={15} aria-hidden /></a> : null}
+    </section>
+  )
+}
+
+export function GhlCaseStudyPage() {
+  const { project: id } = useParams()
+  const location = useLocation()
+  const project = findGhlProject(id)
+  const source = location.state?.from
+  const back = typeof source === 'string' && /^\/work\/case-studies(?:\?|$)/.test(source) ? source : '/work/case-studies?category=ghl'
+  if (!project) return <RouteStage title="Case study not found" label="Page not found" />
+
+  return (
+    <article className="ghl-study">
+      <HeadMeta title={`${project.name} | ${site.name}`} description={project.summary} path={ghlProjectPath(project.id)} />
+      <nav aria-label="Project navigation">
+        <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> Back to projects</Link>
+      </nav>
+      <header className="ghl-study__hero">
+        <p className="ghl-study__eyebrow">GoHighLevel / Demo project</p>
+        <h1>{project.name}</h1>
+        <p className="ghl-study__subtitle">{project.subtitle}</p>
+        <p className="ghl-study__summary">{project.summary}</p>
+        <dl className="ghl-study__facts">
+          <div><dt>Business type</dt><dd>{project.industry}</dd></div>
+          <div><dt>Connected workflows</dt><dd>{project.workflowCount}</dd></div>
+          <div><dt>Platform</dt><dd>GoHighLevel</dd></div>
+        </dl>
+      </header>
+      <DemoVideo key={project.id} project={project} />
+      <div className="ghl-study__body">
+        <section className="ghl-study__split" aria-label="Project overview">
+          <div><h2>The problem</h2><p>{project.problem}</p></div>
+          <div><h2>The solution</h2><p>{project.solution}</p></div>
+        </section>
+        <section className="ghl-study__section">
+          <h2>How it works</h2>
+          <ol className="ghl-study__flow" aria-label="Simplified system flow">
+            {project.flow.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <div className="ghl-study__workflows">
+            {project.workflows.map((workflow) => (
+              <div key={workflow.name}><h3>{workflow.name}</h3><p>{workflow.description}</p></div>
+            ))}
+          </div>
+        </section>
+        <section className="ghl-study__section">
+          <h2>System screenshots</h2>
+          <div className="ghl-study__screens">
+            {project.screenshots.map((shot) => (
+              <figure key={shot.label}>
+                {shot.image ? <a href={shot.image.src} target="_blank" rel="noopener noreferrer"><img src={shot.image.src} alt={shot.image.alt} width={shot.image.width} height={shot.image.height} loading="lazy" decoding="async" /></a> : <div className="ghl-study__pending">Screenshot coming soon</div>}
+                <figcaption><h3>{shot.label}</h3><p>{shot.description}</p></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+        <section className="ghl-study__split" aria-label="Benefits and limitations">
+          <div><h2>Business benefits</h2><ul>{project.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul></div>
+          <div><h2>Demo limitations</h2><ul>{project.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul></div>
+        </section>
+        <section className="ghl-study__section">
+          <h2>Tools used</h2>
+          <ul className="ghl-study__tools">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+        </section>
+      </div>
+      <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> Back to projects</Link>
+    </article>
+  )
+}

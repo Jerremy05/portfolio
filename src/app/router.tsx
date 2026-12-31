@@ -61,6 +61,13 @@ export const router = createBrowserRouter([
           return { Component: CaseStudyPage, loader: caseStudyLoader }
         },
       },
+      {
+        path: 'work/ghl/:project',
+        lazy: async () => {
+          const { GhlCaseStudyPage } = await import('@/features/case-study/GhlCaseStudyPage')
+          return { Component: GhlCaseStudyPage }
+        },
+      },
       ...pages.filter((page) => !page.hidden).map(routeFor),
       { path: '*', element: <RouteStage title={notFoundTitle} label="Page not found" /> },
     ],

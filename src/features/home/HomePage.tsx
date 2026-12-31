@@ -15,6 +15,7 @@ export function HomePage({ page }: { page: PageRoute }) {
   useHashLanding()
   const chapterId = useMatch('/work/:chapter')?.params.chapter
   const chapter = findChapter(chapterId) ?? null
+  if (chapterId === 'funnels') return <Navigate to="/work/case-studies?category=ghl" replace />
   if (chapterId && !chapter) return <Navigate to="/" replace />
 
   return (
