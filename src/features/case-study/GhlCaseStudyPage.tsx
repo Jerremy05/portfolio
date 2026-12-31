@@ -59,14 +59,24 @@ function DemoVideo({ project }: { project: GhlProject }) {
 }
 
 function FunnelPreview({ project }: { project: GhlProject }) {
+  const [playing, setPlaying] = useState(false)
   const preview = project.funnelPreview
   if (!preview) return null
+  const embed = preview.url ? videoEmbed(preview.url) : null
   return (
     <section className="ghl-study__section ghl-study__funnel" aria-labelledby="funnel-preview-title">
       <h2 id="funnel-preview-title">Funnel preview</h2>
       <p>{preview.description}</p>
       <div className="ghl-study__video ghl-study__funnel-video">
-        {preview.video ? (
+        {embed && playing ? (
+          <iframe src={embed.src} title={`${project.name} funnel walkthrough`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        ) : embed ? (
+          <button type="button" onClick={() => setPlaying(true)} className="ghl-study__play">
+            <PlayCircle size={48} weight="light" aria-hidden />
+            <strong>Watch the funnel preview</strong>
+            <span>{embed.provider}</span>
+          </button>
+        ) : preview.video ? (
           <video controls playsInline preload="none" src={preview.video.src} poster={preview.video.poster} aria-label={`${project.name} funnel preview`}>
             {preview.video.captions ? <track kind="captions" src={preview.video.captions} srcLang="en" label="English" /> : null}
             Your browser does not support video playback.
@@ -79,7 +89,7 @@ function FunnelPreview({ project }: { project: GhlProject }) {
           </div>
         )}
       </div>
-      {preview.video ? <a className="ghl-study__external" href={preview.video.src} target="_blank" rel="noopener noreferrer">Open funnel video <ArrowUpRight size={15} aria-hidden /></a> : null}
+      {embed && preview.url ? <a className="ghl-study__external" href={preview.url} target="_blank" rel="noopener noreferrer">Watch funnel preview on {embed.provider} <ArrowUpRight size={15} aria-hidden /></a> : preview.video ? <a className="ghl-study__external" href={preview.video.src} target="_blank" rel="noopener noreferrer">Open funnel video <ArrowUpRight size={15} aria-hidden /></a> : null}
     </section>
   )
 }
@@ -115,7 +125,7 @@ export function GhlCaseStudyPage() {
           <div><h2>The problem</h2><p>{project.problem}</p></div>
           <div><h2>The solution</h2><p>{project.solution}</p></div>
         </section>
-        <FunnelPreview project={project} />
+        <FunnelPreview key={project.id} project={project} />
         <section className="ghl-study__section">
           <h2>How it works</h2>
           <ol className="ghl-study__flow" aria-label="Simplified system flow">
