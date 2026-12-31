@@ -1,4 +1,4 @@
-import { workflowIllustrations } from './workflow-illustrations'
+import { workflowIllustrations, workflowScreenshotDimensions } from './workflow-illustrations'
 import { visibility } from './visibility'
 import type { Demo, Image, ToolMark, WorkChapter, WorkItem } from './schema'
 import { site } from './site'
@@ -79,13 +79,13 @@ export const ctaBand = {
 
 /* ---------- Work section ---------- */
 
-/** Full-size covers, 1800x1125, with 480 / 640 / 960 copies for the Work tiles (scripts/make-image-variants.py). */
+/** Full-size covers with their actual capture dimensions and 480 / 640 / 960 copies for the Work tiles (scripts/make-image-variants.py). */
 const cover = (id: string, label: string, noun = 'page'): Image => ({
   src: `/images/covers/${id}.webp`,
   alt: `${label} ${noun}`,
-  width: 1800,
-  height: 1125,
-  srcSet: [480, 640, 960].map((w) => `/images/covers/${w}/${id}.webp ${w}w`).join(', ') + `, /images/covers/${id}.webp 1800w`,
+  width: workflowScreenshotDimensions[id]?.width ?? 1800,
+  height: workflowScreenshotDimensions[id]?.height ?? 1125,
+  srcSet: [480, 640, 960].map((w) => `/images/covers/${w}/${id}.webp ${w}w`).join(', ') + `, /images/covers/${id}.webp ${workflowScreenshotDimensions[id]?.width ?? 1800}w`,
 })
 /** Workspace screens, 1600x900, with 480 / 640 / 960 copies for the Work tile (scripts/make-image-variants.py). */
 const screen = (id: string, alt: string, width: number, height: number): Image => ({

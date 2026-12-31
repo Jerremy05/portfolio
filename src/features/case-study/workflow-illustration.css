@@ -18,7 +18,7 @@
   line-height: 1.6;
 }
 .workflow-illustration__figure { margin: 0; }
-.workflow-illustration__frame {
+:is(.workflow-illustration__frame, .workflow-screenshot__frame) {
   display: block;
   width: 100%;
   padding: 0;
@@ -32,7 +32,7 @@
   color: var(--ink);
   text-decoration: none;
 }
-.workflow-illustration__frame > img {
+:is(.workflow-illustration__frame, .workflow-screenshot__frame) > img {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -40,8 +40,8 @@
   object-fit: contain;
   background: #fff;
 }
-.workflow-illustration__frame:hover { border-color: var(--accent); }
-.workflow-illustration__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+:is(.workflow-illustration__frame, .workflow-screenshot__frame):hover { border-color: var(--accent); }
+:is(.workflow-illustration__frame, .workflow-screenshot__frame):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .workflow-illustration__open {
   display: flex;
   align-items: center;
@@ -112,3 +112,30 @@
 .workflow-technical__content { padding: 0 20px 20px; border-top: 1px solid var(--line); }
 .workflow-technical__content h3 { margin: 20px 0 8px; color: var(--ink); font-size: 17px; line-height: 1.4; font-weight: 600; }
 .workflow-technical__content p { margin: 0; max-width: 80ch; color: var(--ink-2); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+
+/* Disclosure for the real automation capture, distinct from the explanatory diagram. */
+.workflow-screenshot__content { padding-top: 16px; }
+.workflow-screenshot__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  min-width: 82px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.workflow-screenshot > summary:hover .workflow-screenshot__toggle { border-color: var(--accent); }
+.workflow-screenshot__hide, .workflow-screenshot[open] .workflow-screenshot__show { display: none; }
+.workflow-screenshot[open] .workflow-screenshot__hide { display: inline; }
+.workflow-screenshot__chevron { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -4px; }
+.workflow-screenshot[open] .workflow-screenshot__chevron { transform: rotate(225deg); margin-top: 4px; }
+@media (max-width: 400px) {
+  .workflow-screenshot > summary { padding-inline: 12px; gap: 8px; }
+  .workflow-screenshot__content { padding-inline: 12px; }
+}

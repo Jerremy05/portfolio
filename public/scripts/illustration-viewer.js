@@ -93,7 +93,7 @@
   stage.addEventListener('pointerup', endDrag)
   stage.addEventListener('pointercancel', endDrag)
   document.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('button.workflow-illustration__frame') : null
+    const button = event.target instanceof Element ? event.target.closest('button.workflow-illustration__frame, button.workflow-screenshot__frame') : null
     if (!button || dialog.open) return
     const original = button.querySelector('img')
     if (!original) return
