@@ -1,45 +1,77 @@
+import { ChatCircle, EnvelopeSimple, GridFour, ShoppingCart, Table } from '@phosphor-icons/react'
 import { tools } from '@/content/tools'
 
-type StackTool = { name: string; logo?: string }
+type StackTool = { name: string; logo?: string; icon?: typeof EnvelopeSimple }
 
-const platforms: StackTool[] = [
-  tools.toolB, tools.toolG, tools.toolJ, tools.toolL,
+const platforms: StackTool[] = [tools.toolB, tools.toolG, tools.toolJ, tools.toolL]
+
+// Use descriptive, open-source symbols where a product's brand mark has
+// additional usage restrictions. The adjacent product names remain explicit.
+const groups: { name: string; tools: StackTool[] }[] = [
+  {
+    name: 'AI & voice',
+    tools: [tools.toolA, tools.toolE, tools.toolR, tools.toolN],
+  },
+  {
+    name: 'Communication & workspace',
+    tools: [
+      { name: 'Gmail', icon: EnvelopeSimple }, tools.toolC, tools.toolD,
+      tools.toolF, { name: 'Google Sheets', icon: Table }, tools.toolP,
+      { name: 'Facebook', icon: ChatCircle },
+    ],
+  },
+  {
+    name: 'Business operations',
+    tools: [tools.toolH, tools.toolI, tools.toolK, { name: 'Airtable', icon: GridFour }],
+  },
+  {
+    name: 'Web, commerce & data',
+    tools: [
+      tools.toolT, { name: 'WooCommerce', icon: ShoppingCart },
+      { name: 'WordPress', logo: '/images/tools/wordpress.svg' },
+      { name: 'JavaScript', logo: '/images/tools/javascript.svg' },
+      { name: 'PHP', logo: '/images/tools/php.svg' },
+    ],
+  },
 ]
 
-const integrations: StackTool[] = [
-  tools.toolA, tools.toolE, tools.toolR, tools.toolN,
-  tools.toolC, tools.toolD, tools.toolF, { name: 'Gmail' }, { name: 'Google Sheets' },
-  tools.toolH, tools.toolI, tools.toolP, tools.toolK, { name: 'Airtable' }, tools.toolT,
-  { name: 'WooCommerce' }, { name: 'WordPress' }, { name: 'Facebook' },
-  { name: 'JavaScript' }, { name: 'PHP' },
-]
-
-export const portfolioToolsDescription = `Tools: ${[...platforms, ...integrations].map(tool => tool.name).join(', ')}.`
+export const portfolioToolsDescription = `Tools: ${[...platforms, ...groups.flatMap(group => group.tools)].map(tool => tool.name).join(', ')}.`
 
 function ToolLabel({ tool }: { tool: StackTool }) {
+  const Icon = tool.icon
   return (
-    <span className={`portfolio-cover__tool${tool.logo ? '' : ' portfolio-cover__tool--text'}`}>
-      {tool.logo ? (
-        <span className="portfolio-cover__mark">
-          <img src={tool.logo} alt="" width={48} height={48} loading="lazy" decoding="async" draggable={false} />
-        </span>
-      ) : null}
+    <span className="portfolio-cover__tool">
+      <span className="portfolio-cover__mark">
+        {tool.logo ? <img src={tool.logo} alt="" width={48} height={48} loading="lazy" decoding="async" draggable={false} /> : Icon ? <Icon aria-hidden weight="regular" /> : null}
+      </span>
       <span className="portfolio-cover__name">{tool.name}</span>
     </span>
   )
 }
 
-/** A responsive, static cover for the entire portfolio, not a single project's diagram. */
+/** The portfolio as a connected ecosystem rather than a single project's screenshot. */
 export function PortfolioCover() {
   return (
     <span className="portfolio-cover">
-      <span className="portfolio-cover__label">Automation platforms</span>
-      <span className="portfolio-cover__platforms">
-        {platforms.map(tool => <ToolLabel key={tool.name} tool={tool} />)}
+      <span className="portfolio-cover__core">
+        <span className="portfolio-cover__intro">
+          <span className="portfolio-cover__eyebrow">The automation ecosystem</span>
+          <span className="portfolio-cover__headline">One connected <em>stack.</em></span>
+        </span>
+        <span className="portfolio-cover__platform-label">Core automation platforms</span>
+        <span className="portfolio-cover__platforms">
+          {platforms.map(tool => <ToolLabel key={tool.name} tool={tool} />)}
+        </span>
       </span>
-      <span className="portfolio-cover__label portfolio-cover__label--integrations">Connected tools &amp; technologies</span>
-      <span className="portfolio-cover__integrations">
-        {integrations.map(tool => <ToolLabel key={tool.name} tool={tool} />)}
+      <span className="portfolio-cover__network">
+        {groups.map(group => (
+          <span className="portfolio-cover__group" key={group.name}>
+            <span className="portfolio-cover__group-title">{group.name}</span>
+            <span className="portfolio-cover__integrations">
+              {group.tools.map(tool => <ToolLabel key={tool.name} tool={tool} />)}
+            </span>
+          </span>
+        ))}
       </span>
     </span>
   )

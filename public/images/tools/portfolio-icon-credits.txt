@@ -1,0 +1,24 @@
+Portfolio ecosystem icon credits
+
+Third-party names and marks identify the actual tools used in these projects. They do not indicate affiliation with, sponsorship by, or endorsement from their owners.
+
+WordPress: trademark of the WordPress Foundation. Used descriptively.
+Vector source: https://github.com/simple-icons/simple-icons/blob/develop/icons/wordpress.svg
+Brand guidance: https://wordpressfoundation.org/trademark-policy
+Color set to official blue.
+
+JavaScript: original logo.js SVG by Christopher Williams and Manuel Strehl.
+Source: https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg
+MIT license including copyright notice is embedded in the SVG.
+
+PHP: logo by Colin Viebrock.
+Original: https://www.php.net/download-logos.php
+Vector adaptation: https://github.com/simple-icons/simple-icons/blob/develop/icons/php.svg
+Changes: monochrome adaptation from Simple Icons, brand-colored fill and attribution metadata added.
+License for adapted PHP SVG: Creative Commons Attribution-ShareAlike 4.0 International, https://creativecommons.org/licenses/by-sa/4.0/
+
+Simple Icons: CC0 project; individual trademarks and asset rights remain subject to their owners' terms.
+https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
+
+Gmail, Google Sheets, Airtable, WooCommerce, and Facebook are represented by generic Phosphor symbols, not their official logos.
+Phosphor Icons: MIT, https://github.com/phosphor-icons/core/blob/main/LICENSE

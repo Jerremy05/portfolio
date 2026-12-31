@@ -57,6 +57,7 @@ export function WorkSection() {
           )
         })}
       </ul>
+      <span className="wb__icon-credits"><a href="/images/tools/portfolio-icon-credits.txt">Icon credits</a></span>
     </section>
   )
 }
