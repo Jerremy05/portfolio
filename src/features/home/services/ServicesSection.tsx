@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { ArrowUpRight } from '@phosphor-icons/react'
-import { caseStudyPath } from '@/content/work'
 import { services, servicesSection } from '@/content/services'
 import './services.css'
 
@@ -24,7 +23,7 @@ export function ServicesSection() {
         {services.map((service, i) => (
           <li key={service.id} className="sv__item">
             <Link
-              to={caseStudyPath(servicesSection.caseStudies[service.id]!)}
+              to={servicesSection.examples[service.id]!.href}
               state={{ from: 'services' }}
               className="sv__card"
               data-card
@@ -40,7 +39,7 @@ export function ServicesSection() {
                 {service.summary}
               </span>
               <span className="sv__explore">
-                {servicesSection.explore}
+                {servicesSection.examples[service.id]!.label ?? servicesSection.explore}
                 <ArrowUpRight size={14} weight="bold" aria-hidden />
               </span>
             </Link>

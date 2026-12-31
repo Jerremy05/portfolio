@@ -23,7 +23,11 @@ try {
       await page.waitForFunction(() => Math.abs(document.querySelector('#services').getBoundingClientRect().top) < 80)
     }
     assert.deepEqual(await rows.evaluateAll(links => links.map(link => link.pathname)),
-      [1, 7, 2, 4, 6].map(id => '/work/case-studies/site-' + id))
+      [
+        '/work/case-studies/site-1', '/work/case-studies/site-7',
+        '/work/ghl/jtonecraft', '/work/ghl/reviewguard',
+        '/work/case-studies/site-4', '/work/case-studies/site-6',
+      ])
     assert.ok(await rows.evaluateAll(links => links.every((link, i) => {
       const rect = link.getBoundingClientRect()
       return (!i || rect.top >= links[i - 1].getBoundingClientRect().bottom - 1)
@@ -39,6 +43,16 @@ try {
     await page.locator('.case-study h1').waitFor()
     await page.goBack()
     await rows.first().waitFor()
+    for (const [index, project, name] of [[2, 'jtonecraft', 'JToneCraft'], [3, 'reviewguard', 'ReviewGuard']]) {
+      await rows.nth(index).click()
+      await page.waitForURL('**/work/ghl/' + project)
+      assert.equal(await page.locator('.ghl-study h1').textContent(), name)
+      const back = page.getByRole('link', { name: 'Back to services' }).first()
+      assert.equal(await back.getAttribute('href'), '/#services')
+      await back.click()
+      await page.waitForURL('**/#services')
+      await rows.first().waitFor()
+    }
     assert.deepEqual(errors, [])
     await page.close()
     console.log('PASS', width)
