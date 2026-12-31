@@ -46,7 +46,7 @@ export const ghlProjects: GhlProject[] = [
     limitations: ['Demo business, not a live client deployment; business benefits are expected, not measured.', 'Payment is verified manually by the instructor before marking the opportunity Won.'],
     screenshots: [
       { label: 'Landing page & inquiry form', description: 'The entry point and communication consent checkbox.' },
-      { label: 'Automation workflows', description: 'The five published GoHighLevel workflows.', image: { src: '/images/ghl/jtonecraft-workflows.webp', alt: 'JToneCraft published workflow list: Student Enquiry and Instructor Call, Not Interested SMS Response, Instructor Call Outcome, Lesson Booking Management, and Student Email Follow-Up', width: 691, height: 573 } },
+      { label: 'Automation workflows', description: 'The five published GoHighLevel workflows.', image: { src: '/images/ghl/jtonecraft-workflows.webp', alt: 'JToneCraft published workflow list: Student Enquiry and Instructor Call, Not Interested SMS Response, Instructor Call Outcome, Lesson Booking Management, and Student Email Follow-Up', width: 743, height: 665 } },
       { label: 'CRM pipeline', description: 'An inquiry moving to Lesson Booked and then Enrolled (Won).' },
       { label: 'Booking calendar', description: 'The student selects a lesson time and receives a confirmation.' },
     ],
@@ -74,7 +74,7 @@ export const ghlProjects: GhlProject[] = [
     limitations: ['Demo setup; no verified client results or measured performance gains.', 'The business owner decides whether to offer compensation, and discount delivery is confirmed manually.', 'The call and discount-delivery steps shown in the demo are simulations.'],
     screenshots: [
       { label: 'WooCommerce checkout', description: 'Order information and the call consent field.' },
-      { label: 'Workflow overview', description: 'The five published GoHighLevel workflows.', image: { src: '/images/ghl/reviewguard-workflows.webp', alt: 'ReviewGuard published workflow list: Order and Delivery Webhook Integration, Delivery Processing and Call Preparation, Customer Feedback and Complaint Handling, Google Review Follow-Up, and Discount Delivery Confirmation', width: 626, height: 583 } },
+      { label: 'Workflow overview', description: 'The five published GoHighLevel workflows.', image: { src: '/images/ghl/reviewguard-workflows.webp', alt: 'ReviewGuard published workflow list: Order and Delivery Webhook Integration, Delivery Processing and Call Preparation, Customer Feedback and Complaint Handling, Google Review Follow-Up, and Discount Delivery Confirmation', width: 744, height: 650 } },
       { label: 'Voice AI agent', description: 'The simulated customer feedback call.' },
       { label: 'CRM feedback & complaint management', description: 'Feedback fields, escalation task and discount status.' },
     ],
