@@ -15,10 +15,10 @@ export type GhlProject = {
   workflowRationale: string
   benefits: string[]
   limitations: string[]
-  video?: { url: string; duration?: string }
+  video?: { url: string; duration?: string; poster?: Image }
   duration?: string
   /** Optional walkthrough of the customer-facing funnel, separate from the automation demo. */
-  funnelPreview?: { description: string; url?: string; video?: { src: string; poster?: string; captions?: string } }
+  funnelPreview?: { description: string; url?: string; poster?: Image; video?: { src: string; poster?: string; captions?: string } }
   cover?: Image
   screenshots: { label: string; description: string; image?: Image }[]
 }
@@ -27,7 +27,7 @@ export const ghlProjects: GhlProject[] = [
   {
     id: 'jtonecraft',
     name: 'JToneCraft',
-    video: { url: 'https://youtu.be/wkmuC0RGMx8' },
+    video: { url: 'https://youtu.be/wkmuC0RGMx8', poster: { src: '/images/ghl/jtonecraft-pipeline.webp', alt: "JToneCraft demo pipeline with assigned opportunities and an enrolled Won card", width: 1919, height: 949 } },
     subtitle: 'Student enrollment & lesson booking',
     summary: 'Connects student inquiries, instructor follow-ups, lesson bookings and enrollment in one CRM.',
     industry: 'Guitar lessons · Appointment-based business',
@@ -36,6 +36,7 @@ export const ghlProjects: GhlProject[] = [
     duration: '3:39',
     funnelPreview: {
       url: 'https://youtu.be/g3AF-AtB6sI',
+      poster: { src: '/images/ghl/jtonecraft-landing.webp', alt: "JToneCraft guitar lesson landing page", width: 1905, height: 928 },
       description: 'A walkthrough of the student-facing landing page and inquiry form, showing how potential students learn about the lessons and submit their details.',
     },
     flow: ['Inquiry', 'Call outcome', 'Lesson booking', 'Enrollment'],
@@ -52,16 +53,24 @@ export const ghlProjects: GhlProject[] = [
     benefits: ['Less manual follow-up for instructors', 'A clearer record of each inquiry and booking', 'Fewer unnecessary emails once a lesson is booked'],
     limitations: ['Demo business, not a live client deployment; business benefits are expected, not measured.', 'Payment is verified manually by the instructor before marking the opportunity Won.'],
     screenshots: [
-      { label: 'Landing page & inquiry form', description: 'The entry point and communication consent checkbox.' },
+      { label: "Funnel landing page", description: "The student-facing lesson offer and main inquiry button.", image: { src: '/images/ghl/jtonecraft-landing.webp', alt: "JToneCraft guitar lesson landing page", width: 1905, height: 928 } },
+      { label: "Lesson plans and pricing", description: "Introductory lessons, single lessons and packages.", image: { src: '/images/ghl/jtonecraft-plans.webp', alt: "JToneCraft lesson options and proposed pricing", width: 1899, height: 942 } },
+      { label: "Student inquiry form", description: "Collects student details, lesson preferences and separate communication consent.", image: { src: '/images/ghl/jtonecraft-form.webp', alt: "JToneCraft inquiry form with phone, SMS and email consent", width: 1903, height: 952 } },
+      { label: "CRM pipeline", description: "Fictional student inquiries across all five stages, including an enrolled opportunity marked Won.", image: { src: '/images/ghl/jtonecraft-pipeline.webp', alt: "JToneCraft demo pipeline with assigned opportunities and an enrolled Won card", width: 1919, height: 949 } },
+      { label: "Booking calendar", description: "Students can choose an available date and time.", image: { src: '/images/ghl/jtonecraft-calendar.webp', alt: "JToneCraft guitar lesson booking calendar", width: 1919, height: 952 } },
+      { label: "Automated booking email", description: "A received test email includes a booking link and payment verification instructions.", image: { src: '/images/ghl/jtonecraft-booking-email.webp', alt: "JToneCraft received booking invitation email", width: 1608, height: 790 } },
       { label: 'Automation workflows', description: 'The five published GoHighLevel workflows.', image: { src: '/images/ghl/jtonecraft-workflows.webp', alt: 'JToneCraft published workflow list: Student Enquiry and Instructor Call, Not Interested SMS Response, Instructor Call Outcome, Lesson Booking Management, and Student Email Follow-Up', width: 743, height: 665 } },
-      { label: 'CRM pipeline', description: 'An inquiry moving to Lesson Booked and then Enrolled (Won).' },
-      { label: 'Booking calendar', description: 'The student selects a lesson time and receives a confirmation.' },
+      { label: "WF-01 — Student Enquiry & Instructor Call", description: "Checks duplicate inquiries, assigns the instructor, and validates communication consent.", image: { src: '/images/ghl/jtonecraft-wf01.webp', alt: "JToneCraft workflow one builder", width: 1917, height: 947 } },
+      { label: "WF-02 — Not Interested SMS Response", description: "Stops active follow-up and checks consent before acknowledging the response.", image: { src: '/images/ghl/jtonecraft-wf02.webp', alt: "JToneCraft workflow two builder", width: 1919, height: 948 } },
+      { label: "WF-03 — Instructor Call Outcome", description: "Routes interested, follow-up-needed, not-interested and unanswered outcomes.", image: { src: '/images/ghl/jtonecraft-wf03.webp', alt: "JToneCraft workflow three builder", width: 1919, height: 950 } },
+      { label: "WF-04 — Lesson Booking Management", description: "Matches a confirmed booking to an inquiry and stops follow-ups.", image: { src: '/images/ghl/jtonecraft-wf04.webp', alt: "JToneCraft workflow four builder", width: 1919, height: 945 } },
+      { label: "WF-05 — Student Email Follow-Up", description: "Checks eligibility before sending each of up to three emails.", image: { src: '/images/ghl/jtonecraft-wf05.webp', alt: "JToneCraft workflow five builder", width: 1919, height: 943 } },
     ],
   },
   {
     id: 'reviewguard',
     name: 'ReviewGuard',
-    video: { url: 'https://youtu.be/k_plqg79lNg' },
+    video: { url: 'https://youtu.be/k_plqg79lNg', poster: { src: '/images/ghl/reviewguard-workflows.webp', alt: 'ReviewGuard GoHighLevel workflow overview', width: 744, height: 650 } },
     subtitle: 'Post-delivery feedback & complaint management',
     summary: 'Connects WooCommerce order updates with consent-aware customer feedback, Voice AI and complaint follow-up.',
     industry: 'Food delivery · E-commerce',

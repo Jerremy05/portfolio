@@ -76,3 +76,17 @@
   .ghl-study__flow li:not(:last-child)::after { content: '↓'; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); }
   .ghl-study__workflows > div { gap: 4px; }
 }
+
+/* Local thumbnails stay lightweight; the external player is only loaded on click. */
+.ghl-study__play { position: relative; isolation: isolate; overflow: hidden; }
+.ghl-study__play-copy { display: grid; justify-items: center; align-content: center; gap: 8px; }
+.ghl-study__play--poster { background: #131b16; }
+.ghl-study__play--poster:hover { background: #131b16; }
+.ghl-study__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; z-index: -2; }
+.ghl-study__play--poster::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .25); z-index: -1; }
+.ghl-study__play--poster .ghl-study__play-copy { padding: 14px 24px; background: rgb(12 18 14 / .90); border: 1px solid rgb(255 255 255 / .26); border-radius: var(--radius-md); color: #fff; }
+.ghl-study__play--poster .ghl-study__play-copy > span { color: #e6eee6; }
+.ghl-study__play--poster:hover .ghl-study__play-copy { background: #15251a; }
+.ghl-study__play:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+.ghl-study__play-copy > strong { font-size: 16px; font-weight: 600; }

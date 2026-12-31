@@ -30,6 +30,19 @@ function videoEmbed(url: string): { src: string; provider: 'YouTube' | 'Loom' } 
   }
 }
 
+function VideoPlayButton({ poster, title, detail, onPlay }: { poster?: GhlProject['cover']; title: string; detail: string; onPlay: () => void }) {
+  return (
+    <button type="button" onClick={onPlay} className={`ghl-study__play${poster ? ' ghl-study__play--poster' : ''}`}>
+      {poster ? <img className="ghl-study__poster" src={poster.src} alt="" width={poster.width} height={poster.height} loading="lazy" decoding="async" /> : null}
+      <span className="ghl-study__play-copy">
+        <PlayCircle size={48} weight="light" aria-hidden />
+        <strong>{title}</strong>
+        <span>{detail}</span>
+      </span>
+    </button>
+  )
+}
+
 function DemoVideo({ project }: { project: GhlProject }) {
   const [playing, setPlaying] = useState(false)
   const embed = project.video ? videoEmbed(project.video.url) : null
@@ -40,11 +53,7 @@ function DemoVideo({ project }: { project: GhlProject }) {
         {embed && playing ? (
           <iframe src={embed.src} title={`${project.name} video walkthrough`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         ) : embed ? (
-          <button type="button" onClick={() => setPlaying(true)} className="ghl-study__play">
-            <PlayCircle size={48} weight="light" aria-hidden />
-            <strong>Watch the walkthrough</strong>
-            <span>{embed.provider}{duration ? ` · ${duration}` : ''}</span>
-          </button>
+          <VideoPlayButton poster={project.video?.poster} title="Watch the walkthrough" detail={`${embed.provider}${duration ? ` · ${duration}` : ''}`} onPlay={() => setPlaying(true)} />
         ) : (
           <div className="ghl-study__video-pending">
             <PlayCircle size={40} weight="light" aria-hidden />
@@ -71,11 +80,7 @@ function FunnelPreview({ project }: { project: GhlProject }) {
         {embed && playing ? (
           <iframe src={embed.src} title={`${project.name} funnel walkthrough`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         ) : embed ? (
-          <button type="button" onClick={() => setPlaying(true)} className="ghl-study__play">
-            <PlayCircle size={48} weight="light" aria-hidden />
-            <strong>Watch the funnel preview</strong>
-            <span>{embed.provider}</span>
-          </button>
+          <VideoPlayButton poster={preview.poster} title="Watch the funnel preview" detail={embed.provider} onPlay={() => setPlaying(true)} />
         ) : preview.video ? (
           <video controls playsInline preload="none" src={preview.video.src} poster={preview.video.poster} aria-label={`${project.name} funnel preview`}>
             {preview.video.captions ? <track kind="captions" src={preview.video.captions} srcLang="en" label="English" /> : null}
