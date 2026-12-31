@@ -46,6 +46,32 @@ function DemoVideo({ project }: { project: GhlProject }) {
   )
 }
 
+function FunnelPreview({ project }: { project: GhlProject }) {
+  const preview = project.funnelPreview
+  if (!preview) return null
+  return (
+    <section className="ghl-study__section ghl-study__funnel" aria-labelledby="funnel-preview-title">
+      <h2 id="funnel-preview-title">Funnel preview</h2>
+      <p>{preview.description}</p>
+      <div className="ghl-study__video ghl-study__funnel-video">
+        {preview.video ? (
+          <video controls playsInline preload="none" src={preview.video.src} poster={preview.video.poster} aria-label={`${project.name} funnel preview`}>
+            {preview.video.captions ? <track kind="captions" src={preview.video.captions} srcLang="en" label="English" /> : null}
+            Your browser does not support video playback.
+          </video>
+        ) : (
+          <div className="ghl-study__video-pending">
+            <PlayCircle size={40} weight="light" aria-hidden />
+            <strong>Funnel walkthrough</strong>
+            <span>Video coming soon</span>
+          </div>
+        )}
+      </div>
+      {preview.video ? <a className="ghl-study__external" href={preview.video.src} target="_blank" rel="noopener noreferrer">Open funnel video <ArrowUpRight size={15} aria-hidden /></a> : null}
+    </section>
+  )
+}
+
 export function GhlCaseStudyPage() {
   const { project: id } = useParams()
   const location = useLocation()
@@ -77,6 +103,7 @@ export function GhlCaseStudyPage() {
           <div><h2>The problem</h2><p>{project.problem}</p></div>
           <div><h2>The solution</h2><p>{project.solution}</p></div>
         </section>
+        <FunnelPreview project={project} />
         <section className="ghl-study__section">
           <h2>How it works</h2>
           <ol className="ghl-study__flow" aria-label="Simplified system flow">

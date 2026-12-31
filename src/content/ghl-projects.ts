@@ -17,6 +17,8 @@ export type GhlProject = {
   limitations: string[]
   video?: { url: string; duration?: string }
   duration?: string
+  /** Optional walkthrough of the customer-facing funnel, separate from the automation demo. */
+  funnelPreview?: { description: string; video?: { src: string; poster?: string; captions?: string } }
   cover?: Image
   screenshots: { label: string; description: string; image?: Image }[]
 }
@@ -31,6 +33,9 @@ export const ghlProjects: GhlProject[] = [
     tools: ['GoHighLevel', 'Funnels', 'CRM', 'Calendars', 'Workflows'],
     workflowCount: 5,
     duration: '3:39',
+    funnelPreview: {
+      description: 'A walkthrough of the student-facing landing page and inquiry form, showing how potential students learn about the lessons and submit their details.',
+    },
     flow: ['Inquiry', 'Call outcome', 'Lesson booking', 'Enrollment'],
     problem: 'Independent instructors spend time managing student inquiries, following up and arranging lessons while teaching.',
     solution: 'A GoHighLevel funnel and connected workflows organize inquiries, respect communication consent, help instructors follow up, and keep the booking and enrollment pipeline up to date.',
