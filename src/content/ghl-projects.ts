@@ -18,7 +18,7 @@ export type GhlProject = {
   video?: { url: string; duration?: string }
   duration?: string
   /** Optional walkthrough of the customer-facing funnel, separate from the automation demo. */
-  funnelPreview?: { description: string; video?: { src: string; poster?: string; captions?: string } }
+  funnelPreview?: { description: string; url?: string; video?: { src: string; poster?: string; captions?: string } }
   cover?: Image
   screenshots: { label: string; description: string; image?: Image }[]
 }
@@ -35,6 +35,7 @@ export const ghlProjects: GhlProject[] = [
     workflowCount: 5,
     duration: '3:39',
     funnelPreview: {
+      url: 'https://youtu.be/g3AF-AtB6sI',
       description: 'A walkthrough of the student-facing landing page and inquiry form, showing how potential students learn about the lessons and submit their details.',
     },
     flow: ['Inquiry', 'Call outcome', 'Lesson booking', 'Enrollment'],
