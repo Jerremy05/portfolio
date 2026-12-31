@@ -7,13 +7,24 @@ import { findGhlProject, ghlProjectPath, type GhlProject } from '@/content/ghl-p
 import { site } from '@/content/site'
 import './ghl-case-study.css'
 
-/** Only accept a Loom share/embed URL; no external frame until a visitor explicitly plays it. */
-function loomEmbed(url: string) {
+/** Allow only known HTTPS video providers; load the frame only after a visitor clicks play. */
+function videoEmbed(url: string): { src: string; provider: 'YouTube' | 'Loom' } | null {
   try {
     const parsed = new URL(url)
-    if (parsed.protocol !== 'https:' || !['loom.com', 'www.loom.com'].includes(parsed.hostname)) return null
-    const match = /^\/(?:share|embed)\/([a-zA-Z0-9]+)\/?$/.exec(parsed.pathname)
-    return match ? `https://www.loom.com/embed/${match[1]}` : null
+    if (parsed.protocol !== 'https:') return null
+    if (['loom.com', 'www.loom.com'].includes(parsed.hostname)) {
+      const match = /^\/(?:share|embed)\/([a-zA-Z0-9]+)\/?$/.exec(parsed.pathname)
+      return match ? { src: `https://www.loom.com/embed/${match[1]}`, provider: 'Loom' } : null
+    }
+    let id: string | null = null
+    if (parsed.hostname === 'youtu.be') {
+      id = /^\/([\w-]{11})\/?$/.exec(parsed.pathname)?.[1] ?? null
+    } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(parsed.hostname)) {
+      id = parsed.pathname === '/watch' ? parsed.searchParams.get('v') : /^\/embed\/([\w-]{11})\/?$/.exec(parsed.pathname)?.[1] ?? null
+    }
+    return id && /^[\w-]{11}$/.test(id)
+      ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`, provider: 'YouTube' }
+      : null
   } catch {
     return null
   }
@@ -21,17 +32,18 @@ function loomEmbed(url: string) {
 
 function DemoVideo({ project }: { project: GhlProject }) {
   const [playing, setPlaying] = useState(false)
-  const embed = project.video ? loomEmbed(project.video.url) : null
+  const embed = project.video ? videoEmbed(project.video.url) : null
+  const duration = project.video?.duration ?? project.duration
   return (
     <section className="ghl-study__video-section" aria-label="Video demonstration">
       <div className="ghl-study__video">
         {embed && playing ? (
-          <iframe src={embed} title={`${project.name} Loom walkthrough`} allow="fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe src={embed.src} title={`${project.name} video walkthrough`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         ) : embed ? (
           <button type="button" onClick={() => setPlaying(true)} className="ghl-study__play">
             <PlayCircle size={48} weight="light" aria-hidden />
             <strong>Watch the walkthrough</strong>
-            <span>Loom · {project.video?.duration ?? project.duration ?? 'Video demonstration'}</span>
+            <span>{embed.provider}{duration ? ` · ${duration}` : ''}</span>
           </button>
         ) : (
           <div className="ghl-study__video-pending">
@@ -41,7 +53,7 @@ function DemoVideo({ project }: { project: GhlProject }) {
           </div>
         )}
       </div>
-      {embed && project.video ? <a className="ghl-study__external" href={project.video.url} target="_blank" rel="noopener noreferrer">Watch on Loom <ArrowUpRight size={15} aria-hidden /></a> : null}
+      {embed && project.video ? <a className="ghl-study__external" href={project.video.url} target="_blank" rel="noopener noreferrer">Watch on {embed.provider} <ArrowUpRight size={15} aria-hidden /></a> : null}
     </section>
   )
 }
