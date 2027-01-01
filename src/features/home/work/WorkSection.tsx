@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ArrowUpRight } from '@phosphor-icons/react'
 import { chapterPath, workChapters, workSection } from '@/content/home'
 import { chapterPicture } from './chapter-picture'
 import { ChapterFace } from './ChapterFace'
@@ -48,9 +49,13 @@ export function WorkSection() {
                 </span>
                 <span className="wb__cap">
                   <b>{chapter.title}</b>
-                  <span className="wk-count">
-                    {chapter.count === 0 ? 'Coming soon' : `${chapter.count} ${chapter.unit}`}
-                  </span>
+                  {portfolio ? (
+                    <span className="wk-count wb__portfolio-action">Explore {chapter.count} {chapter.unit}<ArrowUpRight size={17} weight="bold" aria-hidden /></span>
+                  ) : (
+                    <span className="wk-count">
+                      {chapter.count === 0 ? 'Coming soon' : `${chapter.count} ${chapter.unit}`}
+                    </span>
+                  )}
                 </span>
               </Link>
             </li>
