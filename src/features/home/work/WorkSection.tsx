@@ -4,6 +4,7 @@ import { chapterPath, workChapters, workSection } from '@/content/home'
 import { chapterPicture } from './chapter-picture'
 import { ChapterFace } from './ChapterFace'
 import { PortfolioCover, portfolioToolsDescription } from './PortfolioCover'
+import { FeaturedProjects } from './FeaturedProjects'
 import './work.css'
 
 /** Tiles are lazy, so Chrome reads their real width (`auto`); the fallback is the largest tile's share
@@ -19,10 +20,17 @@ export function WorkSection() {
   return (
     <section id="work" className="wk wb" aria-labelledby="work-title">
       <header className="wb__head">
-        <p className="wk-eyebrow">{workSection.eyebrow}</p>
+        <p className="wk-eyebrow">Featured projects</p>
         <h2 id="work-title" className="wk-title">
-          <span className="wk-title__thin">{workSection.titleThin}</span> <span className="wk-title__bold">{workSection.titleBold}</span>
+          <span className="wk-title__thin">Connected systems for</span> <span className="wk-title__bold">real business needs.</span>
         </h2>
+      </header>
+      <FeaturedProjects />
+      <header className="wb__head wb__portfolio-heading">
+        <p className="wk-eyebrow">Complete portfolio</p>
+        <h3 className="wk-title">
+          <span className="wk-title__thin">{workSection.titleThin}</span> <span className="wk-title__bold">{workSection.titleBold}</span>
+        </h3>
       </header>
       <ul className={`wb__grid${workChapters.length <= 2 ? ' wb__grid--compact' : ''}`}>
       {/* <ul className="wb__grid wb__grid--case-studies-only"> */}

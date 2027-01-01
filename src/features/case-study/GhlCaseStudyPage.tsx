@@ -213,14 +213,16 @@ export function GhlCaseStudyPage() {
   const project = findGhlProject(id)
   const source = location.state?.from
   const fromServices = source === 'services'
-  const back = fromServices ? '/#services' : typeof source === 'string' && /^\/work\/case-studies(?:\?|$)/.test(source) ? source : '/work/case-studies?category=ghl'
+  const fromFeatured = source === 'featured'
+  const backLabel = fromServices ? 'Back to services' : fromFeatured ? 'Back to featured projects' : 'Back to projects'
+  const back = fromServices ? '/#services' : fromFeatured ? '/#work' : typeof source === 'string' && /^\/work\/case-studies(?:\?|$)/.test(source) ? source : '/work/case-studies?category=ghl'
   if (!project) return <RouteStage title="Case study not found" label="Page not found" />
 
   return (
     <article className="ghl-study">
       <HeadMeta title={`${project.name} | ${site.name}`} description={project.summary} path={ghlProjectPath(project.id)} />
       <nav aria-label="Project navigation">
-        <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> {fromServices ? 'Back to services' : 'Back to projects'}</Link>
+        <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> {backLabel}</Link>
       </nav>
       <header className="ghl-study__hero">
         <p className="ghl-study__eyebrow">GoHighLevel / Demo project</p>
@@ -286,7 +288,7 @@ export function GhlCaseStudyPage() {
           <ul className="ghl-study__tools">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
         </section>
       </div>
-      <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> {fromServices ? 'Back to services' : 'Back to projects'}</Link>
+      <Link className="ghl-study__back" to={back}><ArrowLeft size={18} aria-hidden /> {backLabel}</Link>
     </article>
   )
 }

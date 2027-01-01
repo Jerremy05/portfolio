@@ -125,3 +125,14 @@ export const ghlWorkItems: WorkItem[] = ghlProjects.map((project) => ({
   image: project.cover,
   href: ghlProjectPath(project.id),
 }))
+
+/** The two flagship systems on Home, using actual project screenshots rather than video stills. */
+export const featuredGhlProjects = [
+  { id: 'jtonecraft', screenshot: 'Funnel landing page', description: 'Connects student inquiries, instructor follow-ups, lesson bookings, and enrollment in one CRM.' },
+  { id: 'reviewguard', screenshot: 'Voice AI configuration', description: 'Connects delivery updates, Voice AI feedback, complaint escalation, and review follow-up.' },
+].flatMap(({ id, screenshot, description }) => {
+  const project = findGhlProject(id)
+  if (!project) return []
+  const image = project.screenshots.find(shot => shot.label === screenshot)?.image ?? project.cover
+  return [{ project, image, description }]
+})

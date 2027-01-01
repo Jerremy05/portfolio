@@ -16,6 +16,7 @@
     "check:search": "node scripts/check-search.mjs",
     "check:sidebar": "node scripts/check-sidebar.mjs",
     "check:home": "node scripts/check-home.mjs",
+    "check:featured-projects": "node scripts/check-featured-projects.mjs",
     "check:background": "node scripts/check-background.mjs",
     "check:work-sheet": "node scripts/check-work-sheet.mjs",
     "check:services": "node scripts/check-services.mjs",
