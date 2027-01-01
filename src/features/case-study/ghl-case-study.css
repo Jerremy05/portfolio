@@ -166,3 +166,10 @@
   .ghl-study__screen-count { grid-column: 1; grid-row: 2; }
   .ghl-study__screen-toggle { grid-column: 2; grid-row: 1 / 3; }
 }
+
+/* Implementation detail is optional reading, matching the existing screenshot disclosures. */
+.ghl-study__technical { border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.ghl-study__technical > summary { padding-inline: 18px; }
+.ghl-study__technical[open] > summary { border-bottom: 1px solid var(--line); }
+.ghl-study__technical-body { display: grid; gap: 22px; padding: 20px 18px 24px; }
+.ghl-study__technical-body p { margin: 6px 0 0; max-width: 90ch; }

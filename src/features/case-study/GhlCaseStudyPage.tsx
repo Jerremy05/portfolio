@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, MagnifyingGlassPlus, PlayCircle, X } from '@ph
 import { HeadMeta } from '@/app/PageMeta'
 import { RouteStage } from '@/app/RouteStage'
 import { findGhlProject, ghlProjectPath, type GhlProject } from '@/content/ghl-projects'
+import { projectTechnical } from '@/content/project-technical'
 import { site } from '@/content/site'
 import { setScrollLock } from '@/lib/motion/smooth-scroll'
 import './ghl-case-study.css'
@@ -257,6 +258,24 @@ export function GhlCaseStudyPage() {
             <p>{project.workflowRationale}</p>
           </div>
         </section>
+        {projectTechnical[project.id]?.length ? (
+          <details className="ghl-study__screen-group ghl-study__technical">
+            <summary className="ghl-study__screen-summary">
+              <span className="ghl-study__screen-group-name">Technical explanation</span>
+              <span className="ghl-study__screen-count">{projectTechnical[project.id]!.length} implementation topics</span>
+              <span className="ghl-study__screen-toggle" aria-hidden="true">
+                <span className="ghl-study__screen-show">Show</span>
+                <span className="ghl-study__screen-hide">Hide</span>
+                <span className="ghl-study__screen-chevron" />
+              </span>
+            </summary>
+            <div className="ghl-study__technical-body">
+              {projectTechnical[project.id]!.map(step => (
+                <div key={step.title}><h3>{step.title}</h3><p>{step.body}</p></div>
+              ))}
+            </div>
+          </details>
+        ) : null}
         <ScreenshotGallery key={project.id} project={project} />
         <section className="ghl-study__split" aria-label="Benefits and limitations">
           <div><h2>Business benefits</h2><ul>{project.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul></div>
